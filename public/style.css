@@ -615,3 +615,16 @@ body.bounce .host svg{animation:hop .5s 3}
 .nap{position:relative}
 .napsay{display:none;position:absolute;left:30%;top:4%;background:#fff;color:#3a0614;font:400 18px Bungee,sans-serif;padding:6px 14px;border-radius:18px 18px 18px 4px;box-shadow:0 4px 10px #0008;z-index:2}
 .nap.up .napsay{display:block;animation:bub .4s cubic-bezier(.3,1.7,.5,1)}
+/* The Roshi Bonus */
+.roshicut h2{font-family:Bungee,sans-serif;color:#ffe39a;text-shadow:0 3px 0 #2a6ad8,0 0 20px #7fd3ff;animation:slam .6s cubic-bezier(.3,1.8,.5,1)}
+.roshibig{display:block;width:min(70%,240px);height:auto;margin:0 auto;animation:hop .5s 4}
+.rtoys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:10px 0}
+.rtoy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;min-height:78px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#5a8ad855,#1a2a5a);box-shadow:inset 0 0 0 2px #7fd3ff88;font-size:10px;line-height:1.05;transition:transform .2s}
+.rtoy svg{width:38px;height:38px}
+.rtoy small{color:var(--mute)}
+.rtoy:hover:not(:disabled){transform:translateY(-3px) rotate(-2deg)}
+.rtoy.picked{background:#f6c45333;box-shadow:inset 0 0 0 2px var(--gold);animation:flip .35s}
+.rtoy.passed{opacity:.45}
+.rtoy .price{font:400 11px Bungee,sans-serif;color:var(--gold);background:#3a1a08;border-radius:6px;padding:1px 5px}
+@media (max-width:380px){.rtoys{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-height:500px){.roshibig{width:auto;height:26dvh}.roshicut .host svg{display:none}}

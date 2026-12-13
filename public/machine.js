@@ -291,6 +291,23 @@ async function sophieRun(o, filler) {
   dog.remove();
 }
 
+// Roshi the dwarf German Shepherd dashes onto the machine before his bonus.
+async function roshiRun() {
+  const box = $('reelbox'), W = box.clientWidth, H = box.clientHeight;
+  G.say('roshi'); $('msg').textContent = 'ROSHI BONUS!';
+  const dog = document.createElement('div');
+  dog.className = 'dog running'; dog.innerHTML = '<svg viewBox="0 0 220 170" aria-hidden="true"><use href="#roshi"/></svg>';
+  const dw = Math.max(90, Math.min(190, W * 0.5)), dh = dw * 170 / 220;
+  dog.style.width = dw + 'px'; box.appendChild(dog);
+  const y = H / 2 - dh / 2, mid = W / 2 - dw / 2;
+  Snd.sfx.bark();
+  if (!G.reduce) await dog.animate([{ transform: `translate(${-dw}px,${y}px)` }, { transform: `translate(${mid}px,${y}px)` }], { duration: 900, easing: 'ease-out' }).finished;
+  dog.style.transform = `translate(${mid}px,${y}px)`; dog.classList.remove('running');
+  for (let i = 0; i < 3; i++) { Snd.sfx.bark(); dog.classList.remove('woof'); void dog.offsetWidth; dog.classList.add('woof'); await G.sleep(G.reduce ? 150 : 380); }
+  $('cab').classList.add('hot'); await G.sleep(500); $('cab').classList.remove('hot');
+  dog.remove();
+}
+
 // ---------- spinning ----------
 function draw(bet, opts) {
   const f = G.force; G.force = null;
@@ -319,6 +336,7 @@ async function spin() {
   }
   const sophie = !free && G.sophieDue && G.sophieDue();
   if (sophie) G.sophieDone();
+  if (!free) G.S.roshiIn = (G.S.roshiIn ?? 100) - 1;
   const o = draw(bet, { lucky: lucky && !sophie, free, sophie, mult: bonus ? bonus.mult : 1 });
   G.refresh(); Snd.sfx.spin();
 
@@ -424,6 +442,14 @@ async function spin() {
   if (bonus && bonus.left <= 0) await endBonus();
   if (giftQ && !bonus) await startBonus('gift');
 
+  // The Roshi Bonus: about every 100 paid spins Roshi runs in and shares his toy box.
+  if (!bonus && G.S.roshiIn <= 0) {
+    G.S.roshiIn = 85 + Math.floor(Math.random() * 31); G.save();
+    auto = false; await roshiRun();
+    const won = await G.MINI.roshi();
+    await G.award(won, bet, 'Roshi Bonus');
+    G.event('bonus', 1);
+  }
   // Let the winning board and Elaine's line sink in before the next spin.
   if (o.total > 0 || o.jackpot || o.putt || o.skyHit) { G.refresh(); await G.sleep(G.reduce ? 300 : 1000); }
   busy = false;

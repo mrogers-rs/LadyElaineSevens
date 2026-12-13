@@ -99,6 +99,36 @@ MINI.sky = bet => new Promise(resolve => {
   setTimeout(drop, 400);
 });
 
+// ---------- The Roshi Bonus: pick 3 of Roshi's 10 toys, worth 5,000 to 50,000 chips ----------
+const ROSHI_TOYS = [['bone', 'Chew bone'], ['tball', 'Tennis ball'], ['rope', 'Tug rope'], ['duck', 'Squeaky duck'], ['frisbee', 'Frisbee'], ['squirrel', 'Plush squirrel'], ['slipper', "Elaine's slipper"], ['hedgehog', 'Squeaky hedgehog'], ['chew', 'Rubber chew toy'], ['stick', 'Favorite stick']];
+const ROSHI_VALUES = [5000, 7500, 10000, 12500, 15000, 20000, 25000, 30000, 40000, 50000];
+MINI.roshi = () => new Promise(resolve => {
+  const toys = shuffle(ROSHI_TOYS.slice()), vals = shuffle(ROSHI_VALUES.slice());
+  let picks = 0, total = 0;
+  Snd.sfx.bells();
+  G.openModal(`<div class="roshicut"><h2>The Roshi Bonus!</h2>
+    <svg class="roshibig" viewBox="0 0 220 170" aria-hidden="true"><use href="#roshi"/></svg>
+    ${G.host("Roshi dumped his whole toy box on my rug. Pick three toys, darling. Each one's worth 5,000 to 50,000 chips.")}
+    <div class="rtoys" id="rtoys">${toys.map(([k, n], i) => `<button class="rtoy" type="button" data-i="${i}" aria-label="${G.esc(n)}">${G.use(k)}<small>${G.esc(n)}</small></button>`).join('')}</div>
+    <div class="tally">Roshi's gift: <b id="rTot">0</b></div><div id="rEnd"></div></div>`, 'Roshi Bonus', true);
+  $('rtoys').onclick = async e => {
+    const b = e.target.closest('.rtoy'); if (!b || b.disabled || picks >= 3) return;
+    const v = vals[+b.dataset.i]; picks++; total += v;
+    b.disabled = true; b.classList.add('picked'); b.insertAdjacentHTML('beforeend', `<span class="price">${G.short(v)}</span>`);
+    Snd.sfx.bark(); setTimeout(Snd.sfx.coin, 200); G.buzz(15);
+    const r = b.getBoundingClientRect(); G.coins(v >= 30000 ? 26 : 12, r.left + r.width / 2, r.top + r.height / 2);
+    G.countTo($('rTot'), total - v, total, 500);
+    G.mq(v >= 40000 ? 'His favorite! Roshi is wagging so hard he fell over.' : v >= 20000 ? 'Good pick. Roshi approves.' : G.pick(["Roshi wants that one back, you know.", 'Slobbery, but it counts.', 'He chewed that one. Still worth something.']));
+    if (picks < 3) return;
+    await G.sleep(1000);
+    [...$('rtoys').children].forEach((c, j) => { if (!c.disabled) { c.disabled = true; c.classList.add('passed'); c.insertAdjacentHTML('beforeend', `<span class="price">${G.short(vals[j])}</span>`); } });
+    G.mq(total >= 90000 ? "Roshi picked you as his favorite human. That's rare." : 'Roshi says thank you for playing. With his tongue.');
+    $('rEnd').innerHTML = `<div class="big-amt">${G.fmt(total)}</div><button class="cta gold" id="rDone" type="button">Good boy, Roshi!</button>`;
+    G.event('mini', 1);
+    $('rDone').onclick = () => { G.closeModal(); resolve(total); };
+  };
+});
+
 // ---------- Yard Sale (Minor jackpot) ----------
 const YARD = [['lamp', 'A lamp with no shade'], ['teacup', 'Depression-glass teacup'], ['radio', 'Tube radio, probably works'], ['record', 'A box of records'], ['palette', 'Paint-by-number set'], ['candy', 'Unopened candy tin'], ['mic', 'Karaoke microphone'], ['guitar', 'A guitar with five strings'], ['note', 'Sheet music, 1962']];
 MINI.yard = (value, bet) => new Promise(resolve => {

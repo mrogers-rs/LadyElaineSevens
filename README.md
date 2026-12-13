@@ -36,6 +36,7 @@ Every machine:
 
   Glow Putt also gives 5 free spins.
 - **Free spins** pay out at 125% of the bet on average. Each machine's free-spin multiplier (`FREE_MULT` in `logic.js`) is tuned for that.
+- **The Roshi Bonus**: about every 100 spins Roshi, the dwarf German Shepherd, dashes onto the reels and dumps out his toy box. Pick 3 of his 10 toys; each is worth 5,000 to 50,000 chips (whatever the bet).
 - **Sophie the beagle** visits about every 5 minutes of play. She runs around the reels and barks, then jumps on the reels one by one to set up a Cookie Jar jackpot.
 
 Every machine is tuned to about 98% return, counting the jackpots, mini-games, free spins and Sophie.
