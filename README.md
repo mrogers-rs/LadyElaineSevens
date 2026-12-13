@@ -6,49 +6,62 @@ Live at **https://ladyelainesevens.pages.dev/**. The concept art and game design
 
 Play chips only: no real money, no purchases, no cash value.
 
-## The seven machines
+## The eight machines
+
+Every machine has at most 4 reels.
 
 | Machine | Unlocks | Layout | Special |
 |---|---|---|---|
 | Lucky Lady Classic | level 1 | 3x3, 7 lines | Hat wild on the middle reel |
-| Pipestone Main Street | level 7 | 5x3, 77 lines | Blizzards melt snowed cells into matches; 3 glow golf balls start **Glow Putt** (7 holes of blacklight mini golf) |
-| Junk Store Jackpot | level 17 | 5x4, 177 lines | Price tags multiply a win from x2 to x77 |
-| Elaine's Easel | level 27 | 5x3, 77 lines | Elaine paints 2 to 5 wild hats onto the reels |
-| Heavy Metal Mama | level 37 | 7x7 clusters | Winners smash, symbols fall, every encore adds x1 |
-| Double Bacon Diner | level 57 | 5x5, 777 lines | 3 burgers serve **Bottomless Appetite**: 7 free spins, each burger eaten adds x1 |
-| Elaine's Jukebox | level 77 | 7 reels of 2 to 5 rows, up to 78,125 ways | Collect 7 jukebox parts (kept per bet) for 7 encore spins at x7 |
+| Nanny's Only 7s | level 3 | 4x3, 27 lines | Nothing but 7s. **Super 7** is wild. Rainbow 7s on reels 2 and 3 start **7s From the Sky**: 7s fall fast, tap them for free spins |
+| Pipestone Main Street | level 7 | 4x3, 27 lines | Blizzards melt snowed cells into matches; glow golf balls on reels 1 to 3 start **Glow Putt** (7 holes of blacklight mini golf) |
+| Junk Store Jackpot | level 17 | 4x4, 77 lines | Price tags multiply a win from x2 to x77 |
+| Elaine's Easel | level 27 | 4x3, 27 lines | Elaine paints 2 to 4 wild hats onto the reels |
+| Heavy Metal Mama | level 37 | 4x4 clusters | Clusters of 4 pay; winners smash, symbols fall, every encore adds x1 |
+| Double Bacon Diner | level 57 | 4x4, 77 lines | Burgers on reels 2 and 3 serve **Bottomless Appetite**: 7 free spins, each burger eaten adds x1 |
+| Elaine's Jukebox | level 77 | 4 reels of 2 to 4 rows, up to 256 ways | Collect 7 jukebox parts (kept per bet) for 7 encore spins at x7 |
 
 Every machine:
 
 - Every 7th spin is a Lucky Spin (best of two draws).
-- Pig cookie jars open **the Cookie Jar**, a pick game for four shared progressive jackpots:
-  - Mini;
-  - Minor, which leads to the **Yard Sale** mini-game;
-  - Major, which leads to the **Junk Store** mini-game;
-  - Grand, which leads to the **Fix the Jukebox** mini-game.
+- The jackpot symbol (pig cookie jars, or jackpot 7s on Nanny's) opens **the Cookie Jar** about once every 40 spins. It is a pick game for four shared progressive jackpots, and every tier leads to a mini-game and free spins:
 
-Every machine is tuned to about 96% return.
+  | Tier | Mini-game | Free spins |
+  |---|---|---|
+  | Mini | **Elaine's Trunk**: pull three mystery items out of her car (toy, baseball cards, teddy bear, coin book, popcorn popper, dolls) | 3 |
+  | Minor | **Yard Sale** | 5 |
+  | Major | **Junk Store** | 7 |
+  | Grand | **Fix the Jukebox** | 10 |
+
+  Glow Putt also gives 5 free spins.
+- **Free spins** pay out at 125% of the bet on average. Each machine's free-spin multiplier (`FREE_MULT` in `logic.js`) is tuned for that.
+- **Sophie the beagle** visits about every 5 minutes of play. She runs around the reels and barks, then jumps on the reels one by one to set up a Cookie Jar jackpot.
+
+Every machine is tuned to about 98% return, counting the jackpots, mini-games, free spins and Sophie.
 
 ## Daily hooks
 
-- **Cookie jar allowance**: paid each morning. Seven-day streak, with 77,777 chips on day seven.
+- **Cookie jar allowance**: paid each morning, over a seven-day streak. It grows with your bankroll: 5% of your chips, never less than 10,000, and about ten times that on day seven.
 - **Candy dish**: one candy every 77 minutes, holds 3.
 - **Daily challenges**: three a day. Finish all three for a free Cookie Jar.
 - **Family tree**: 49 fictional relatives in 7 branches, found on wins and bonuses. Completing a branch pays out.
 - **Sevens Showdown**: a weekly biggest-win board against the regulars, with prizes when the week ends.
-- **Begging**: when you're broke, Elaine pays for one of seven mundane chores, each once a day:
+- **Begging**: when you're broke, Elaine pays for one of nine mundane chores, each once a day:
   - glue the cookie jar;
   - sort stickers;
   - unwrap candy;
   - watch paint dry for 77 seconds;
   - dust glassware;
   - copy the family tree;
-  - wash the burger dishes.
+  - wash the burger dishes;
+  - ice the Christmas cookies (trace the icing line on 5 cookies);
+  - push her cart at the junk store (alternate left and right taps; the cart fills with what she buys).
 
   The pay drops with each beg.
 - **The 10-minute nag**: after every 10 minutes of active play, Elaine stops the reels, scolds you for playing too long and hands you a random chore. No spins until it's done; it pays chips and resets the clock.
 - **Name and global leaderboard**: new players enter a name before they play. The **Richest Players** board (lobby and Menu) shows the top 10 chip balances worldwide, plus your own rank.
 - Music per machine, sound effects, and an optional spoken Elaine voice (Menu).
+- Portrait and landscape layouts. In landscape, Elaine stands beside the cabinet and the controls move to the right of the reels.
 
 ## Unlocks
 
@@ -64,9 +77,9 @@ public/            Everything Cloudflare Pages serves (output directory)
   audio.js         Synth sound effects, music per machine, Elaine's voice
   core.js          State, saving, Elaine's lines, coins and fireworks, dialogs, levels, allowance, Cookie Jar
   extras.js        Candy dish, challenges, family tree, Sevens Showdown
-  machine.js       The reel engine: spins, features, free spins, encores, pay tables
-  minigames.js     Yard Sale, Junk Store, Fix the Jukebox, Glow Putt
-  chores.js        The seven begging chores
+  machine.js       The reel engine: spins, features, free spins, encores, Sophie the beagle, pay tables
+  minigames.js     Elaine's Trunk, Yard Sale, Junk Store, Fix the Jukebox, Glow Putt, 7s From the Sky
+  chores.js        The nine begging chores
   main.js          Lobby, menus, start-up
   concept/         The concept document
 tools/sim.js       Payout simulator
@@ -81,7 +94,7 @@ No build step. Open `public/index.html` in a browser to play locally.
 
 ```
 node tools/sim.js            # every machine
-node tools/sim.js tune       # also prints the pay scale for a 96% return
+node tools/sim.js tune       # solves the jar boost, pay scale and free-spin multiplier for a 98% return
 node tools/sim.js diner 200000
 ```
 
@@ -95,7 +108,7 @@ To change the math:
 
 1. Change the machine in `public/logic.js`.
 2. Run `tune`.
-3. Paste the new value into `SCALES`.
+3. Paste the three printed tables (`SCALES`, `FREE_MULT`, `JAR_BOOST`) into `logic.js`.
 
 ## Deploying
 

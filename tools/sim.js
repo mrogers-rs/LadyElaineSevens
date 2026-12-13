@@ -1,25 +1,29 @@
-// Measures return-to-player for every machine, including Lucky Spins, jackpots,
-// free spins, jukebox encores and Glow Putt.
+// Measures return-to-player for every machine, including Lucky Spins, jackpots (with the
+// free spins their mini-games give), Sophie the beagle,, machine free spins, jukebox encores, Glow Putt and 7s From the Sky.
 // Run:  node tools/sim.js            (all machines, report)
-//       node tools/sim.js tune        (also print the pay scale that gives a 96% return)
+//       node tools/sim.js tune       (also solve jar boost, pay scale and free-spin multiplier)
 //       node tools/sim.js diner 200000
 const L = require('../public/logic.js');
 const args = process.argv.slice(2);
 const tune = args.includes('tune');
 const only = args.find(a => L.M[a]);
 const N = Number(args.find(a => /^\d+$/.test(a))) || 300000;
-const TARGET = 0.96, bet = 77777;
+// Sophie the beagle forces a jackpot about every 5 minutes of play (~130 spins of auto-spin).
+const TARGET = 0.98, JAR_EVERY = 40, SOPHIE_EVERY = 130, bet = 77777;
 
+function fixedOf(m, o) {
+  return (o.jackpot ? L.JACKPOT_EV : 0) + (o.putt ? m.golf.ev : 0) + (o.skyHit ? m.sky.ev : 0);
+}
 function run(id, n) {
   const m = L.M[id], rand = L.rng(4242);
   let scaled = 0, fixed = 0, hits = 0, big = 0, jp = 0, bonus = 0, parts = 0;
   const add = o => {
-    scaled += o.total;
-    if (o.jackpot) { fixed += L.JACKPOT_EV * bet; jp++; }
-    if (o.putt) { fixed += m.golf.ev * bet; bonus++; }
+    scaled += o.total; fixed += fixedOf(m, o) * bet;
+    if (o.jackpot) jp++;
+    if (o.putt || o.skyHit) bonus++;
   };
   for (let s = 1; s <= n; s++) {
-    const o = L.spin(id, bet, rand, { lucky: s % 7 === 0 });
+    const o = L.spin(id, bet, rand, s % SOPHIE_EVERY === 0 ? { sophie: true } : { lucky: s % 7 === 0 });
     add(o);
     if (o.total > 0) hits++;
     if (o.total >= 7 * bet) big++;
@@ -43,12 +47,34 @@ function run(id, n) {
   const B = n * bet;
   return { rtp: (scaled + fixed) / B, scaledPart: scaled / B, fixedPart: fixed / B, hit: hits / n, big: n / big, jp: n / jp, bonus: bonus ? n / bonus : 0 };
 }
+// One gift free spin (from a mini-game), multiplier 1: line part and fixed part, in bets.
+function gift(id, n) {
+  const m = L.M[id], rand = L.rng(777);
+  let scaled = 0, fixed = 0;
+  for (let s = 0; s < n; s++) { const o = L.spin(id, bet, rand, { free: true, mult: 1 }); scaled += o.total; fixed += fixedOf(m, o) * bet; }
+  return { scaled: scaled / n / bet, fixed: fixed / n / bet };
+}
 
+const out = {};
 for (const id of L.ORDER) {
   if (only && id !== only) continue;
-  const m = L.M[id];
-  const r = run(id, id === 'diner' ? Math.min(N, 120000) : N);
-  let line = `${m.name.padEnd(22)} RTP ${(r.rtp * 100).toFixed(2)}%  hit ${(r.hit * 100).toFixed(1)}%  big win 1/${r.big.toFixed(0)}  cookie jar 1/${r.jp.toFixed(0)}` + (r.bonus ? `  bonus 1/${r.bonus.toFixed(0)}` : '');
-  if (tune) line += `  -> scale ${(m.scale * (TARGET - r.fixedPart) / r.scaledPart).toFixed(3)}`;
-  console.log(line);
+  const m = L.M[id], n = id === 'diner' ? Math.min(N, 120000) : N;
+  if (tune) {
+    for (let i = 0; i < 4; i++) {
+      const r = run(id, Math.min(n, 100000));
+      const want = 1 / JAR_EVERY, have = 1 / r.jp;
+      m.jarBoost = Math.max(0, Math.min(0.2, m.jarBoost + (want - have) * 1.1));
+    }
+    for (let i = 0; i < 2; i++) { const r = run(id, n); m.scale *= (TARGET - r.fixedPart) / r.scaledPart; }
+    const g = gift(id, 100000);
+    m.freeMult = (L.FREE_RTP - g.fixed) / (g.scaled * 1);
+    out[id] = { scale: +m.scale.toFixed(3), freeMult: +m.freeMult.toFixed(3), jarBoost: +m.jarBoost.toFixed(4) };
+  }
+  const r = run(id, n), g = gift(id, 60000);
+  console.log(`${m.name.padEnd(22)} RTP ${(r.rtp * 100).toFixed(2)}%  hit ${(r.hit * 100).toFixed(1)}%  big 1/${r.big.toFixed(0)}  jar 1/${r.jp.toFixed(0)}` +
+    (r.bonus ? `  bonus 1/${r.bonus.toFixed(0)}` : '') + `  jackpots ${(r.jp ? L.JACKPOT_EV / r.jp * 100 : 0).toFixed(0)}% of bet  free spin ${((g.scaled * m.freeMult + g.fixed) * 100).toFixed(1)}%`);
+}
+if (tune) {
+  const t = k => '{ ' + Object.entries(out).map(([id, v]) => `${id}: ${v[k]}`).join(', ') + ' }';
+  console.log(`  const SCALES = ${t('scale')};\n  const FREE_MULT = ${t('freeMult')};\n  const JAR_BOOST = ${t('jarBoost')};`);
 }

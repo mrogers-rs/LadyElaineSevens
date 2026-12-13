@@ -13,7 +13,10 @@ const reelEl = r => $('reel' + r);
 const cellEl = (r, row) => reelEl(r).firstChild.children[row];
 const cellsHtml = syms => syms.map(k => `<div class="cell">${G.use(k)}</div>`).join('');
 const LINE_COLORS = ['#ff3d8b', '#f6c453', '#7fd3ff', '#7ee08a', '#ff9f43', '#c58bff', '#ffffff'];
-const scatterSyms = () => ['pig', m.golf && 'golf', m.free && 'burger'].filter(Boolean);
+const scatterSyms = () => [m.jpSym, m.golf && 'golf', m.free && 'burger', m.sky && m.sky.sym].filter(Boolean);
+let giftQ = 0, giftFrom = '';
+// Free spins earned in mini-games; they start once the current spin (and any running bonus) is done.
+G.addFree = (n, from) => { if (n > 0) { giftQ += n; giftFrom = from || giftFrom; } };
 const reelsWith = sym => m.makeup ? m.makeup.map((mk, r) => (mk[sym] ? r : -1)).filter(r => r >= 0) : [];
 G.betAmt = () => betAmt();
 G.curMachine = () => id;
@@ -45,6 +48,9 @@ G.openMachine = mid => {
   $('reels').innerHTML = Array.from({ length: m.reels }, (_, r) => `<div class="reel" id="reel${r}"><div class="strip"></div></div>`).join('');
   $('lines').setAttribute('viewBox', `0 0 ${m.reels * 100} ${m.rows * 100}`);
   $('lines').innerHTML = '';
+  buildTabs();
+  $('waysLbl').textContent = m.type === 'lines' ? 'Lines' : m.type === 'ways' ? 'Ways' : 'Pays';
+  $('nLines').textContent = m.type === 'lines' ? m.lines.length : m.type === 'ways' ? 'All' : 'Clusters';
   ms().bet = betIdx();
   cur = randomGrid();
   G.S.last = mid; G.save();
@@ -55,16 +61,36 @@ G.openMachine = mid => {
   G.say(mid);
   armIdle();
 };
-G.closeMachine = () => { auto = false; bonus = null; clearTimeout(idleTimer); G.screen = 'lobby'; document.body.style.removeProperty('--bg'); };
+G.closeMachine = () => { auto = false; if (bonus && bonus.kind === 'gift') giftQ += bonus.left; bonus = null; clearTimeout(idleTimer); G.screen = 'lobby'; document.body.style.removeProperty('--bg'); };
 // Size the reels to whatever space the phone really has left, so Spin never falls off the bottom.
 function fit() {
   const game = $('game'), box = $('reelbox'), ar = m.reels / m.rows, probe = 100;
+  box.parentElement.classList.add('probing');
   box.style.width = probe + 'px';
   const used = $('cab').getBoundingClientRect().bottom - game.getBoundingClientRect().top + game.scrollTop + 10;
-  const slack = game.clientHeight - used - 14; // space left over with tiny reels (a little spare for the bonus HUD)
+  const slack = game.clientHeight - used - 22; // space left over with tiny reels (a little spare for the bonus HUD)
   const availH = box.offsetHeight + Math.max(0, slack);
-  const w = Math.min(box.parentElement.clientWidth - 20, Math.max(160, availH * ar), 560);
+  const frame = box.parentElement, tabs = $('tabsL').offsetWidth + $('tabsR').offsetWidth;
+  const w = Math.min(frame.clientWidth - tabs - 8, Math.max(110, availH * ar), 640);
   box.style.width = Math.floor(w) + 'px';
+  box.parentElement.classList.remove('probing');
+  placeTabs();
+}
+// ---------- payline tabs on both sides of the reels ----------
+function buildTabs() {
+  const L_ = $('tabsL'), R_ = $('tabsR');
+  L_.style.height = R_.style.height = '';
+  if (m.type !== 'lines') { L_.innerHTML = R_.innerHTML = ''; $('reelbox').parentElement.classList.add('notabs'); return; }
+  $('reelbox').parentElement.classList.remove('notabs');
+  const n = m.lines.length, k = Math.min(n, 14), left = Math.ceil(k / 2);
+  const tab = i => `<i data-l="${i}" style="--c:${LINE_COLORS[i % 7]}">${i + 1}</i>`;
+  L_.innerHTML = Array.from({ length: left }, (_, i) => tab(i)).join('');
+  R_.innerHTML = Array.from({ length: k - left }, (_, i) => tab(left + i)).join('');
+}
+function placeTabs() {
+  if (m.type !== 'lines') return;
+  const h = $('reelbox').offsetHeight;
+  [$('tabsL'), $('tabsR')].forEach(t => { t.style.height = h + 'px'; });
 }
 G.resizeReels = () => { if (G.screen === 'game' && !busy && cur) { fit(); cur.forEach((col, r) => paint(r, col)); } };
 
@@ -76,21 +102,25 @@ G.refresh = () => {
   $('bet').textContent = G.short(bet);
   $('betDown').disabled = busy || !!bonus || bi <= lo;
   $('betUp').disabled = busy || !!bonus || bi >= hi;
-  $('jps').innerHTML = L.JACKPOTS.map((j, i) => `<div>${j.name}<b>${G.short(G.jpValue(i, bet))}</b></div>`).join('');
+  $('jps').innerHTML = [3, 2, 1, 0].map(i => `<div class="jp j${i}"><span>${L.JACKPOTS[i].name}</span><b>${(i === 3 ? G.fmt : G.short)(G.jpValue(i, bet))}</b></div>`).join('');
+  $('maxBtn').disabled = busy || !!bonus || bi >= hi;
   const broke = !bonus && S.credits < bet;
   $('begBtn').hidden = !broke || busy; $('spinBtn').hidden = broke && !busy;
   const luckyNext = !bonus && ms().spins % 7 === 6;
   $('spinBtn').disabled = busy && !auto;
-  $('spinBtn').textContent = auto && busy ? 'Stop' : bonus ? 'Spin' : luckyNext ? 'Lucky Spin' : 'Spin';
+  $('spinBtn').innerHTML = auto && busy ? 'Stop' : bonus ? 'Free<br>Spin' : luckyNext ? 'Lucky<br>Spin' : 'Spin';
   $('spinBtn').classList.toggle('lucky', luckyNext);
   $('autoBtn').classList.toggle('on', auto); $('autoBtn').setAttribute('aria-pressed', auto);
   $('autoBtn').disabled = !!bonus;
   hud();
 };
+const BONUS_NAME = { encore: 'Encore', free: 'Bottomless Appetite', gift: 'Free Spins' };
 function hud() {
   const h = $('hud'), bi = betIdx();
   let html = '';
-  if (bonus) html = `<div class="free"><b>${bonus.kind === 'encore' ? 'Encore' : 'Bottomless Appetite'}</b><span>${bonus.left} spin${bonus.left === 1 ? '' : 's'} left</span><span class="mult">x${bonus.mult}</span><span>Won ${G.short(bonus.total)}</span></div>`;
+  if (bonus) html = `<div class="free"><b>${BONUS_NAME[bonus.kind]}</b><span>${bonus.left} spin${bonus.left === 1 ? '' : 's'} left</span><span class="mult">${bonus.kind === 'gift' ? 'pays 125%' : 'x' + bonus.mult}</span><span>Won ${G.short(bonus.total)}</span></div>`;
+  else if (giftQ) html = `<div class="tip">${giftQ} free spins waiting</div>`;
+  else if (m.sky) html = `<div class="tip">Rainbow 7s on reels 2 and 3 rain 7s from the sky · Super 7 is wild</div>`;
   else if (m.parts) {
     const n = G.S.parts[bi] || 0;
     html = `<div class="parts" aria-label="${n} of 7 jukebox parts">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}">${G.use('wrench')}</i>`).join('')}<span>Parts at ${G.short(G.BETS[bi])}</span></div>`;
@@ -98,7 +128,7 @@ function hud() {
   else if (m.golf) html = `<div class="tip">3 glow golf balls start Glow Putt · Blizzards melt into matches</div>`;
   else if (m.tags) html = `<div class="tip">Price tags multiply wins up to x77</div>`;
   else if (m.paint) html = `<div class="tip">Elaine paints wild hats on the reels</div>`;
-  else if (m.type === 'cluster') html = `<div class="tip">Clusters of 5 pay · every encore raises the multiplier</div>`;
+  else if (m.type === 'cluster') html = `<div class="tip">Clusters of 4 pay · every encore raises the multiplier</div>`;
   h.innerHTML = html; h.hidden = !html;
 }
 function armIdle() { clearTimeout(idleTimer); idleTimer = setTimeout(() => { if (G.screen === 'game' && !busy && !G.modalOpen) G.say('idle'); }, 25000); }
@@ -124,7 +154,8 @@ function swapCell(r, row, sym, cls) {
   c.innerHTML = G.use(sym); c.classList.remove(cls); void c.offsetWidth; c.classList.add(cls);
 }
 function clearWins() {
-  $('lines').innerHTML = ''; $('reels').classList.remove('dim');
+  $('lines').innerHTML = '';
+  document.querySelectorAll('.tabs i.on').forEach(t => t.classList.remove('on')); $('reels').classList.remove('dim');
   $('reels').querySelectorAll('.cell.win,.cell.smash').forEach(c => c.classList.remove('win', 'smash'));
   $('tag').hidden = true;
 }
@@ -132,12 +163,14 @@ function markCells(cells) { cells.forEach(([r, row]) => { const c = cellEl(r, ro
 function showWins(o) {
   o.wins.forEach(w => markCells(w.cells));
   if (o.jackpot) markCells(o.pigCells);
+  if (o.skyHit) markCells(o.skyCells);
   if (o.putt) markCells(o.golfCells);
   if (o.freeTrigger || o.retrigger) markCells(o.burgerCells);
   if (o.parts) markCells(o.partCells);
-  if (o.wins.length || o.jackpot || o.putt || o.freeTrigger) $('reels').classList.add('dim');
+  if (o.wins.length || o.jackpot || o.putt || o.freeTrigger || o.skyHit) $('reels').classList.add('dim');
   if (m.type !== 'lines') return;
   const shown = o.wins.slice().sort((a, b) => b.win - a.win).slice(0, 12);
+  o.wins.forEach(w => { const t = document.querySelector(`.tabs i[data-l="${w.line}"]`); if (t) t.classList.add('on'); });
   $('lines').innerHTML = shown.map(w => {
     const rows = m.lines[w.line];
     return `<polyline stroke="${LINE_COLORS[w.line % 7]}" points="${rows.map((row, reel) => `${50 + reel * 100},${50 + row * 100}`).join(' ')}"/>`;
@@ -182,7 +215,7 @@ async function cascades(o) {
   for (const step of o.steps) {
     markCells(step.clusters.flatMap(k => k.cells)); $('reels').classList.add('dim');
     running += step.win;
-    const em = step.cm * (bonus ? bonus.mult : 1); $('mult').hidden = em < 2; $('mult').textContent = 'Encore x' + em;
+    const em = step.cm * (bonus && bonus.kind !== 'gift' ? bonus.mult : 1); $('mult').hidden = em < 2; $('mult').textContent = 'Encore x' + em;
     $('msg').textContent = step.cm > 1 ? `Encore ${step.cm}! Multiplier x${step.cm}` : 'Cluster win!';
     Snd.sfx.win(); G.countTo($('win'), running - step.win, running, 500);
     await G.sleep(G.reduce ? 200 : 750);
@@ -209,6 +242,54 @@ async function cascades(o) {
   setTimeout(() => { $('mult').hidden = true; }, 1200);
 }
 
+// ---------- Sophie the beagle: runs around the reels and jumps on them to set up a jackpot ----------
+async function sophieRun(o, filler) {
+  const box = $('reelbox'), W = box.clientWidth, H = box.clientHeight;
+  const final = m.type === 'cluster' ? o.grid : L.windowAt(m, o.stops, o.heights);
+  const reels = o.sophie.length ? o.sophie : [Math.floor(m.reels / 2)];
+  G.say('sophie'); Snd.sfx.howl();
+  $('msg').textContent = 'Sophie the beagle is on the reels!';
+  const dog = document.createElement('div');
+  dog.className = 'dog running'; dog.innerHTML = '<svg viewBox="0 0 220 170" aria-hidden="true"><use href="#sophie"/></svg>';
+  const dw = Math.max(74, Math.min(150, W * 0.34)), dh = dw * 170 / 220;
+  dog.style.width = dw + 'px';
+  box.appendChild(dog);
+  let x = -dw, y = H - dh * 0.55, face = 1;
+  const place = () => { dog.style.transform = `translate(${x}px,${y}px) scaleX(${face})`; };
+  const move = (nx, ny, ms, hop) => {
+    face = nx < x ? -1 : nx > x ? 1 : face;
+    const from = `translate(${x}px,${y}px) scaleX(${face})`, to = `translate(${nx}px,${ny}px) scaleX(${face})`;
+    const frames = hop ? [{ transform: from }, { transform: `translate(${(x + nx) / 2}px,${Math.min(y, ny) - dh * 0.9}px) scaleX(${face})` }, { transform: to }] : [{ transform: from }, { transform: to }];
+    x = nx; y = ny;
+    if (G.reduce) { place(); return Promise.resolve(); }
+    return dog.animate(frames, { duration: ms, easing: hop ? 'ease-in-out' : 'linear' }).finished.then(place);
+  };
+  place();
+  const top = -dh * 0.72, bottom = H - dh * 0.5, left = -dw * 0.25, right = W - dw * 0.75;
+  // a lap around the machine, barking
+  const bark = () => { Snd.sfx.bark(); G.buzz(15); dog.classList.remove('woof'); void dog.offsetWidth; dog.classList.add('woof'); };
+  await move(right, bottom, 900); bark();
+  await move(right, top, 600);
+  await move(left, top, 900); bark();
+  const colW = W / m.reels;
+  for (const r of reels) {
+    const nx = r * colW + colW / 2 - dw / 2;
+    dog.classList.remove('running');
+    await move(nx, H * 0.42 - dh / 2, 520, true);   // jump onto the reel
+    bark(); box.classList.remove('thump'); void box.offsetWidth; box.classList.add('thump');
+    reelEl(r).classList.add('pawed');
+    await spinReel(r, final[r], G.reduce ? 150 : 650, m.type === 'cluster' ? null : filler(r));
+    reelEl(r).classList.remove('pawed');
+    cur[r] = final[r].slice();
+    dog.classList.add('running');
+    await move(nx, top, 380, true);
+  }
+  bark();
+  await G.sleep(250);
+  await move(W + dw, top, 700);
+  dog.remove();
+}
+
 // ---------- spinning ----------
 function draw(bet, opts) {
   const f = G.force; G.force = null;
@@ -233,17 +314,19 @@ async function spin() {
     if (lucky) G.say('lucky'); else if (bet >= 7777 && Math.random() < 0.3) G.say('bigbet');
   } else {
     bonus.left--;
-    $('msg').textContent = `${bonus.kind === 'encore' ? 'Encore' : 'Free'} spin, every win x${bonus.mult}`;
+    $('msg').textContent = bonus.kind === 'gift' ? `Free spin · ${bonus.left} left · pays 125%` : `${bonus.kind === 'encore' ? 'Encore' : 'Free'} spin, every win x${bonus.mult}`;
   }
-  const o = draw(bet, { lucky, free, mult: bonus ? bonus.mult : 1 });
+  const sophie = !free && G.sophieDue && G.sophieDue();
+  if (sophie) G.sophieDone();
+  const o = draw(bet, { lucky: lucky && !sophie, free, sophie, mult: bonus ? bonus.mult : 1 });
   G.refresh(); Snd.sfx.spin();
 
   // Land the reels on what the strips really show; features change cells afterwards.
-  const landing = m.type === 'cluster' ? o.grid : L.windowAt(m, o.stops, o.heights);
+  const landing = o.before ? o.before.map(c => c.slice()) : m.type === 'cluster' ? o.grid : L.windowAt(m, o.stops, o.heights);
   const n = m.reels, base = G.reduce ? 250 : (n >= 7 ? 550 : 650), gap = G.reduce ? 40 : (n >= 7 ? 160 : n === 5 ? 220 : 300);
   const durs = Array.from({ length: n }, (_, r) => base + r * gap);
   let teaseReel = -1;
-  if (m.type !== 'cluster' && !G.reduce) {
+  if (m.type !== 'cluster' && !G.reduce && !o.sophie) {
     for (const sym of scatterSyms()) {
       const rs = reelsWith(sym); if (rs.length < 2) continue;
       if (rs.slice(0, -1).every(r => landing[r].includes(sym))) { teaseReel = rs[rs.length - 1]; break; }
@@ -263,6 +346,7 @@ async function spin() {
   await Promise.all(stops);
   if (teaseReel >= 0) reelEl(teaseReel).classList.remove('tease');
   cur = landing.map(c => c.slice());
+  if (o.sophie) { await sophieRun(o, filler); cur = (m.type === 'cluster' ? o.grid : L.windowAt(m, o.stops, o.heights)).map(c => c.slice()); }
   if (m.type !== 'cluster') { ms().stops = o.stops; if (o.heights) ms().heights = o.heights; }
 
   // features that change the reels
@@ -278,7 +362,7 @@ async function spin() {
     G.say('jukebox', S.parts[bi] >= 7 ? "That's all seven parts! Plug it in!" : pick2([`A part! ${S.parts[bi]} of 7.`, 'Ooh, a tube. I know right where that goes.', 'Another part for the pile.']));
     hud(); await G.sleep(600);
   }
-  if (bonus && o.burgers && m.free) {
+  if (bonus && bonus.kind === 'free' && o.burgers && m.free) {
     bonus.mult += o.burgers; Snd.sfx.chomp(); G.say('diner', `Chomp! Multiplier's x${bonus.mult} now.`);
     if (o.retrigger && bonus.used + bonus.left < m.free.cap) { bonus.left += m.free.more; G.toast(`Seconds! +${m.free.more} free spins`); }
   }
@@ -299,6 +383,16 @@ async function spin() {
     const won = await G.MINI.putt(bet);
     $('cab').classList.remove('hot');
     await G.award(won, bet, 'Glow Putt');
+    G.addFree(5, 'Glow Putt');
+    G.event('bonus', 1);
+  }
+  // 7s From the Sky (Nanny's)
+  if (o.skyHit) {
+    G.say('nanny', 'Rainbow 7s! Look up, darling. Catch them!'); Snd.sfx.bells(); $('cab').classList.add('hot');
+    await G.sleep(1400);
+    const n = await G.MINI.sky(bet);
+    $('cab').classList.remove('hot');
+    G.addFree(n, '7s From the Sky');
     G.event('bonus', 1);
   }
   // line wins
@@ -306,7 +400,7 @@ async function spin() {
     if (o.feature && o.feature.type === 'tag') await priceTag(o, bet);
     if (bonus) {
       bonus.total += o.total; S.credits += o.total; G.setCredits(500); Snd.sfx.win();
-      G.countTo($('win'), 0, o.total, 500); $('msg').textContent = `Won ${fmt(o.total)} at x${bonus.mult}`;
+      G.countTo($('win'), 0, o.total, 500); $('msg').textContent = bonus.kind === 'gift' ? `Free spin won ${fmt(o.total)}` : `Won ${fmt(o.total)} at x${bonus.mult}`;
       G.event('win', 1, { x: o.total / bet, amount: o.total });
       await G.sleep(700);
     } else {
@@ -317,7 +411,7 @@ async function spin() {
       $('win').textContent = fmt(o.total);
       if (Math.random() < 1 / 40) G.treeDrop();
     }
-  } else if (!o.jackpot && !o.putt && !bonus) {
+  } else if (!o.jackpot && !o.putt && !o.skyHit && !bonus) {
     $('msg').textContent = ms().spins % 7 === 6 ? 'Next spin is a Lucky Spin' : `${7 - (ms().spins % 7)} spins to a Lucky Spin`;
     if (o.near) G.say('near'); else if (Math.random() < 0.25) G.say('lose');
   }
@@ -325,10 +419,12 @@ async function spin() {
   // bonus rounds start or end
   if (o.freeTrigger && !bonus) await startBonus('free');
   if (m.parts && !bonus && (S.parts[betIdx()] || 0) >= m.parts.need) { S.parts[betIdx()] = 0; await startBonus('encore'); }
+  if (giftQ && bonus && bonus.kind === 'gift') { bonus.left += giftQ; G.toast(`+${giftQ} free spins`); giftQ = 0; }
   if (bonus && bonus.left <= 0) await endBonus();
+  if (giftQ && !bonus) await startBonus('gift');
 
   // Let the winning board and Elaine's line sink in before the next spin.
-  if (o.total > 0 || o.jackpot || o.putt) { G.refresh(); await G.sleep(G.reduce ? 300 : 1000); }
+  if (o.total > 0 || o.jackpot || o.putt || o.skyHit) { G.refresh(); await G.sleep(G.reduce ? 300 : 1000); }
   busy = false;
   const minBet = G.BETS[G.betsFor(id).lo];
   if (!bonus && S.credits < minBet) { auto = false; G.say('broke'); }
@@ -342,11 +438,16 @@ G.spin = spin;
 function startBonus(kind) {
   return new Promise(res => {
     auto = false;
-    bonus = kind === 'encore'
-      ? { kind, left: m.parts.spins, mult: m.parts.mult, total: 0, used: 0, bet: betAmt() }
+    bonus = kind === 'encore' ? { kind, left: m.parts.spins, mult: m.parts.mult, total: 0, used: 0, bet: betAmt() }
+      : kind === 'gift' ? { kind, left: giftQ, mult: m.freeMult, total: 0, used: 0, bet: betAmt() }
       : { kind, left: m.free.spins, mult: 1, total: 0, used: 0, bet: betAmt() };
+    const from = giftFrom; if (kind === 'gift') { giftQ = 0; giftFrom = ''; }
     Snd.sfx.bells(); G.event('bonus', 1);
-    const html = kind === 'encore'
+    const html = kind === 'gift'
+      ? `<h2>${bonus.left} Free Spins!</h2><div class="plate">${G.use('super7')}${G.use('rb7')}${G.use('jp7')}</div>
+         ${G.host(`${from ? 'You earned these in ' + G.esc(from) + '. ' : ''}${bonus.left} free spins on the house, darling. Free spins pay out at 125%.`)}
+         <button class="cta gold" id="bGo" type="button">Spin for free</button>`
+      : kind === 'encore'
       ? `<h2>The jukebox works!</h2><svg class="jarart" viewBox="0 0 200 260" aria-hidden="true"><use href="#jukeboxBig"/></svg>
          ${G.host("All seven parts! I fixed it, darling. Now it plays 7 encore spins and every win pays x7.")}
          <button class="cta gold" id="bGo" type="button">Play it loud</button>`
@@ -354,6 +455,7 @@ function startBonus(kind) {
          ${G.host("Three burgers! I'll eat them all. 7 free spins, and every burger I eat adds x1 to the multiplier.")}
          <button class="cta gold" id="bGo" type="button">Dig in</button>`;
     G.openModal(html, kind === 'encore' ? 'Jukebox encore' : 'Free spins', true);
+    if (kind === 'gift') G.coins(30, innerWidth / 2, innerHeight / 3);
     $('bGo').onclick = () => {
       G.closeModal(); $('cab').classList.add('bonus');
       if (kind === 'encore') Snd.music.play('metal');
@@ -363,13 +465,14 @@ function startBonus(kind) {
 }
 async function endBonus() {
   const b = bonus; bonus = null; $('cab').classList.remove('bonus');
+  $('msg').textContent = b.kind === 'gift' ? 'Free spins are over' : 'Bonus over';
   Snd.music.play(G.THEMES[id].music);
-  const title = b.kind === 'encore' ? 'Encore total' : 'Bottomless Appetite';
+  const title = b.kind === 'encore' ? 'Encore total' : b.kind === 'gift' ? 'Free spins total' : 'Bottomless Appetite';
   if (b.total > 0) {
     G.S.credits -= b.total; // already paid spin by spin; celebrate the total in one go
     await G.celebrate(b.total, b.total / b.bet >= 77 ? 3 : b.total / b.bet >= 17 ? 2 : 1, title);
     G.treeDrop(true);
-  } else G.say(id, b.kind === 'encore' ? "The jukebox played and nobody danced. Rude." : "All that food and nothing to show. Typical.");
+  } else G.say(id, b.kind === 'gift' ? "Free spins and not a nickel. Even free costs something." : b.kind === 'encore' ? "The jukebox played and nobody danced. Rude." : "All that food and nothing to show. Typical.");
 }
 
 // ---------- pay table ----------
@@ -377,16 +480,17 @@ G.showPays = () => {
   const bet = betAmt(), unit = bet * m.scale / m.D;
   const val = mult => G.short(Math.round(mult * unit));
   const keys = Object.keys(m.pays);
-  const counts = m.type === 'cluster' ? [5, 8, 12, 15] : m.type === 'ways' ? [3, 5, 7] : m.reels === 3 ? [3] : [3, 4, 5];
-  const head = `<div class="ph"><span></span><span>Symbol</span>${counts.map(c => `<b>${m.type === 'cluster' ? c + (c === 15 ? '+' : '') : c + 'x'}</b>`).join('')}</div>`;
+  const counts = m.type === 'cluster' ? [4, 6, 8, 12] : m.reels === 3 ? [3] : [3, 4];
+  const head = `<div class="ph"><span></span><span>Symbol</span>${counts.map(c => `<b>${m.type === 'cluster' ? c + (c === 12 ? '+' : '') : c + 'x'}</b>`).join('')}</div>`;
   const rows = keys.map(k => `<div><span class="sy">${G.use(k)}</span><span>${L.NAMES[k]}</span>${counts.map(c => `<b>${m.pays[k][c] ? val(m.pays[k][c]) : '-'}</b>`).join('')}</div>`).join('');
   const any = m.any7 ? `<div><span class="sy">${G.use('r7')}</span><span>Any mix of 7s</span>${counts.map(c => `<b>${m.any7[c] ? val(m.any7[c]) : '-'}</b>`).join('')}</div>` : '';
-  const how = m.type === 'cluster' ? 'Clusters of 5 or more touching symbols pay. Hats are wild. Winners smash and the multiplier climbs with every encore. Three pigs anywhere open the Cookie Jar.'
-    : m.type === 'ways' ? 'Wins pay left to right on any row of adjacent reels: up to 78,125 ways. Hats are wild. Pigs on reels 1, 4 and 7 open the Cookie Jar.'
-      : `${m.lines.length} lines pay left to right. Hats are wild. A pig on every reel that carries pigs opens the Cookie Jar.`;
+  const wild = L.NAMES[m.wild] + (m.wild === 'hat' ? 's are' : ' is'), jp = L.NAMES[m.jpSym].toLowerCase();
+  const how = m.type === 'cluster' ? `Clusters of 4 or more touching symbols pay. ${wild} wild. Winners smash and the multiplier climbs with every encore. Three ${jp}s anywhere open the Cookie Jar.`
+    : m.type === 'ways' ? `Wins pay left to right on any row of adjacent reels: up to 256 ways. ${wild} wild. A ${jp} on reels 1 and 4 opens the Cookie Jar.`
+      : `${m.lines.length} lines pay left to right. ${wild} wild. A ${jp} on every reel that carries them opens the Cookie Jar.`;
   G.openModal(`<h2>${G.esc(m.name)}</h2><p class="muted">Pays in chips at your bet of ${fmt(bet)}.</p>
     <div class="pays c${counts.length}">${head}${rows}${any}</div>
-    <p>${G.esc(m.feature)}</p><p class="muted">${how} Every 7th spin is a Lucky Spin: the machine draws twice and keeps the better result.</p>
+    <p>${G.esc(m.feature)}</p><p class="muted">${how} Every 7th spin is a Lucky Spin: the machine draws twice and keeps the better result. Every Cookie Jar jackpot starts a mini-game and earns free spins, which pay out at 125%. Every 5 minutes or so Sophie the beagle jumps on the reels.</p>
     <button class="cta ghost" id="mClose" type="button">Close</button>`, 'Pay table');
   $('mClose').onclick = G.closeModal;
 };
@@ -397,5 +501,7 @@ $('autoBtn').onclick = () => { if (bonus) return; auto = !auto; Snd.sfx.click();
 $('betUp').onclick = () => { if (busy || bonus) return; ms().bet = Math.min(G.betsFor(id).hi, betIdx() + 1); Snd.sfx.click(); G.save(); G.refresh(); };
 $('betDown').onclick = () => { if (busy || bonus) return; ms().bet = Math.max(G.betsFor(id).lo, betIdx() - 1); Snd.sfx.click(); G.save(); G.refresh(); };
 $('paysBtn').onclick = () => G.showPays();
+$('maxBtn').onclick = () => { if (busy || bonus) return; ms().bet = G.betsFor(id).hi; Snd.sfx.click(); G.save(); G.refresh(); };
+new MutationObserver(() => { $('bal').textContent = $('credits').textContent; }).observe($('credits'), { childList: true, characterData: true, subtree: true });
 G.stopAuto = () => { auto = false; };
 })();

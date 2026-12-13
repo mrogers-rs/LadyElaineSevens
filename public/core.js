@@ -18,6 +18,7 @@ G.BET_LEVEL = [1, 1, 3, 7, 27];
 G.ALLOWANCE = [7777, 8777, 9777, 11777, 14777, 17777, 77777];
 G.THEMES = {
   classic:   { a: '#ff3d8b', b: '#7a0d34', bg: '#2a0610', music: 'lounge' },
+  nanny:     { a: '#c58bff', b: '#3a1060', bg: '#1a0a2a', music: 'lounge' },
   pipestone: { a: '#e0674a', b: '#5a1a0e', bg: '#16243a', music: 'winter' },
   junk:      { a: '#e9b52a', b: '#6b4a1a', bg: '#2a1a0a', music: 'lounge' },
   easel:     { a: '#5cc8ff', b: '#1f5a7a', bg: '#0e1e2c', music: 'lounge' },
@@ -44,6 +45,8 @@ G.LINES = {
   level: ["Level up! I'm adding you to the family tree.", "Look at you climbing. Like me on a junk-store ladder."],
   auto: ["Auto spin? Fine, I'll do the work. As usual."],
   classic: ["Lucky Lady Classic. Chrome, cherries and me.", "The original. Like me."],
+  nanny: ["Nanny's Only 7s. No cherries, no nonsense.", "Sevens, sevens, sevens. Just how Nanny likes it.", "Two rainbow 7s and it starts raining sevens."],
+  sophie: ["Sophie! Get off the machine! ...Oh. Good girl.", "Who let the beagle in? Look what she did!", "Sophie's jumping on the reels again. Treats for her!", "That beagle has a nose for jackpots."],
   pipestone: ["Pipestone! I can smell the hotdish from here.", "Bundle up. Main Street gets a blizzard every winter.", "Home sweet home. Watch out for the water tower, it's lucky."],
   junk: ["My favorite store. Everything's a treasure if you squint.", "Price tags, darling. Everything's negotiable.", "Somebody's junk is my jackpot."],
   easel: ["I painted these prairies myself, you know.", "Hold still. I'm painting you a wild.", "Happy little sevens."],
@@ -51,7 +54,7 @@ G.LINES = {
   diner: ["Double bacon, fries, onion rings. And a shake. I'm hungry.", "Don't judge my appetite. Judge your spins.", "Bottomless Appetite, darling. That's me."],
   jukebox: ["I fixed this jukebox myself. Hours and hours.", "Find the parts and I'll make it sing.", "Play something loud, darling."],
 };
-const SPOKEN = new Set(['greet', 'big', 'mega', 'seven', 'pigs', 'broke', 'level', 'classic', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox']);
+const SPOKEN = new Set(['greet', 'big', 'mega', 'seven', 'pigs', 'broke', 'level', 'classic', 'nanny', 'sophie', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox']);
 let lastLine = '';
 G.say = (kind, text, el) => {
   const t = text || (() => { let l, a = G.LINES[kind] || G.LINES.greet; do { l = pick(a); } while (l === lastLine && a.length > 1); return l; })();
@@ -67,7 +70,7 @@ const msFresh = () => ({ bet: 1, spins: 0, stops: null });
 const fresh = () => ({
   credits: 0, xp: 0, level: 1, pools: [0, 0, 0, 0], streak: 0, lastClaim: null, begs: 0, begDay: null, choresDone: [],
   sound: true, music: true, voice: false, welcomed: false, biggest: 0, jackpots: 0, last: 'classic',
-  ms: {}, parts: {}, candyTs: Date.now(), challenges: null, tree: [], showdown: null, unlockAll: true, version: 2,
+  ms: {}, parts: {}, sophieMs: 0, sophieAt: 300000, candyTs: Date.now(), challenges: null, tree: [], showdown: null, unlockAll: true, version: 2,
 });
 let S = fresh();
 try {
@@ -259,9 +262,11 @@ G.allowanceInfo = () => {
     else if (gap === 2) { streak = (S.streak % 7) + 1; note = "You missed yesterday. I forgive you. This once. I put it in the family tree, though."; }
     else { streak = Math.max(1, (S.streak % 7) + 1 - 2); note = "Where have you been? I had the band play your song to an empty room. Your streak slipped back two days."; }
   }
-  return { streak, amount: G.ALLOWANCE[streak - 1], note };
+  return { streak, amount: G.allowanceAmt(streak), note };
 };
-const weekHtml = (done, now) => `<div class="week">${G.ALLOWANCE.map((v, i) => `<div class="${i < done ? 'done' : ''} ${i === now ? 'now' : ''} ${i === 6 ? 'd7' : ''}">Day ${i + 1}<b>${short(v)}</b></div>`).join('')}</div>`;
+// The allowance grows with your bankroll: 5% of your chips (at least 10,000), more for every day of the streak.
+G.allowanceAmt = day => { const base = Math.max(10000, G.S.credits * 0.05) * G.ALLOWANCE[day - 1] / G.ALLOWANCE[0]; return Math.max(10000, Math.round(base / 100) * 100); };
+const weekHtml = (done, now) => `<div class="week">${G.ALLOWANCE.map((_, i) => G.allowanceAmt(i + 1)).map((v, i) => `<div class="${i < done ? 'done' : ''} ${i === now ? 'now' : ''} ${i === 6 ? 'd7' : ''}">Day ${i + 1}<b>${short(v)}</b></div>`).join('')}</div>`;
 G.showAllowance = () => {
   const a = G.allowanceInfo();
   if (!a) {
@@ -280,7 +285,7 @@ G.showAllowance = () => {
     Snd.audio(); S.credits += a.amount; S.streak = a.streak; S.lastClaim = G.dayKey(); G.save();
     const r = $('claim').getBoundingClientRect(); G.coins(40, r.left + r.width / 2, r.top);
     Snd.sfx.bells(); G.closeModal(); G.setCredits(900); G.updateTop(); G.refresh && G.refresh();
-    G.say('greet', a.streak === 7 ? "Seventy-seven thousand! Go make me proud." : 'Now go spin something, darling.');
+    G.say('greet', a.streak === 7 ? "The big one! Go make me proud." : 'Now go spin something, darling.');
   };
 };
 
@@ -290,7 +295,7 @@ G.cookieJar = (bet, forceTier) => new Promise(resolve => {
   const tiersHtml = () => L.JACKPOTS.map((j, i) => `<div class="t${i}" id="tier${i}">${j.name}<b>${short(G.jpValue(i, bet))}</b><i>${'●'.repeat(counts[i])}${'○'.repeat(3 - counts[i])}</i></div>`).join('');
   G.openModal(`<h2>The Cookie Jar</h2>
     <svg class="jarart wobble" viewBox="0 0 340 260" aria-hidden="true"><use href="#pigBig"/></svg>
-    ${G.host("Reach into the pig, darling. Find three of a kind. Minor, Major and Grand send us shopping.")}
+    ${G.host("Reach into the pig, darling. Find three of a kind. Every jackpot sends us on an adventure, with free spins after.")}
     <div class="tiers" id="tiers">${tiersHtml()}</div>
     <div class="cookies" id="cookies">${board.map((_, i) => `<button class="cookie" type="button" data-i="${i}" aria-label="Cookie ${i + 1}"></button>`).join('')}</div>`, 'The Cookie Jar jackpot game', true);
   Snd.sfx.bells();
@@ -305,7 +310,7 @@ G.cookieJar = (bet, forceTier) => new Promise(resolve => {
     over = true;
     [...$('cookies').children].forEach(c => { if (!c.classList.contains('shown')) { const k = board[+c.dataset.i]; c.classList.add('shown', 't' + k, 'dim'); c.textContent = L.JACKPOTS[k].name; } });
     $('tier' + t).classList.add('hit');
-    G.mq(['A Mini! Cookies for everyone. Well, for me.', "The Minor! Grab your purse, we're going to a yard sale.", "The MAJOR! To the junk store, darling!", 'THE GRAND! The jukebox! Get my toolbox!'][t]);
+    G.mq(["A Mini! Let's go see what's in my trunk.", "The Minor! Grab your purse, we're going to a yard sale.", "The MAJOR! To the junk store, darling!", 'THE GRAND! The jukebox! Get my toolbox!'][t]);
     const value = G.jpValue(t, bet);
     await G.sleep(1800);
     G.closeModal(); S.pools[t] = 0; S.jackpots++; G.event('jackpot', 1); G.save();
@@ -313,6 +318,7 @@ G.cookieJar = (bet, forceTier) => new Promise(resolve => {
     const final = game ? await G.MINI[game](value, bet) : value;
     G.treeDrop(true);
     await G.award(final, bet, `${L.JACKPOTS[t].name} jackpot`);
+    if (L.JACKPOTS[t].fs && G.addFree) G.addFree(L.JACKPOTS[t].fs, ['Elaine\'s Trunk', 'the Yard Sale', 'the Junk Store', 'the jukebox'][t]);
     resolve(final);
   };
 });

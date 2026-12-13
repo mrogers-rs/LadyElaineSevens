@@ -4,7 +4,7 @@
   "description": "A sassy Vegas slot game built around the number 7. Play chips only.",
   "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
   "background_color": "#2a0610",
   "theme_color": "#2a0610",
   "icons": [

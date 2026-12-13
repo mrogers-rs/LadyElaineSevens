@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const G = window.G, L = window.Logic, Snd = window.Snd, $ = G.$, fmt = G.fmt, esc = G.esc;
-const SIGN = { classic: ['r7', 'pig', 'r7'], pipestone: ['tower', 'golf', 'snowman'], junk: ['lamp', 'radio', 'teacup'], easel: ['barn', 'palette', 'brush'], metal: ['guitar', 'amp', 'bolt'], diner: ['burger', 'fries', 'shake'], jukebox: ['record', 'wrench', 'note'] };
-const BLURB = { classic: '3 reels · 7 lines · chrome and cherries', pipestone: '5 reels · 77 lines · Blizzards and Glow Putt', junk: '5x4 · 177 lines · price tags up to x77', easel: '5 reels · 77 lines · painted wilds', metal: '7x7 clusters · encore cascades', diner: '5x5 · 777 lines · Bottomless Appetite', jukebox: '7 reels · 78,125 ways · fix it for encores' };
+const SIGN = { classic: ['r7', 'pig', 'r7'], nanny: ['pk7', 'super7', 'e7'], pipestone: ['tower', 'golf', 'snowman'], junk: ['lamp', 'radio', 'teacup'], easel: ['barn', 'palette', 'brush'], metal: ['guitar', 'amp', 'bolt'], diner: ['burger', 'fries', 'shake'], jukebox: ['record', 'wrench', 'note'] };
+const BLURB = { classic: '3 reels · 7 lines · chrome and cherries', nanny: '4 reels · 27 lines · nothing but 7s', pipestone: '4 reels · 27 lines · Blizzards and Glow Putt', junk: '4x4 · 77 lines · price tags up to x77', easel: '4 reels · 27 lines · painted wilds', metal: '4x4 clusters · encore cascades', diner: '4x4 · 77 lines · Bottomless Appetite', jukebox: '4 reels · up to 256 ways · fix it for encores' };
 
 // ---------- lobby ----------
 function cabArt(id, locked) {

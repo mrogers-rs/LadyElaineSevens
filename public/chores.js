@@ -11,6 +11,8 @@ const CHORES = [
   { id: 'dust', name: 'Dust the glassware', icon: 'teacup', blurb: 'Every speck, darling' },
   { id: 'tree', name: 'Copy the family tree', icon: 'note', blurb: 'Neatly. In pen.' },
   { id: 'dishes', name: 'Wash the burger dishes', icon: 'burger', blurb: 'Seven greasy plates' },
+  { id: 'cookies', name: 'Ice the Christmas cookies', icon: 'xcookie', blurb: 'Trace the icing on 5 cookies' },
+  { id: 'cart', name: 'Push her junk-store cart', icon: 'lamp', blurb: 'Left, right, left. Watch it fill up.' },
 ];
 G.CHORES = CHORES;
 const today = () => G.dayKey();
@@ -46,9 +48,12 @@ const NAG_MS = 10 * 60000;
 G.lastAct = 0;
 setInterval(() => {
   const S = G.S;
-  if (G.screen === 'game' && !document.hidden && !G.modalOpen && Date.now() - G.lastAct < 60000) { S.playMs = (S.playMs || 0) + 1000; }
+  if (G.screen === 'game' && !document.hidden && !G.modalOpen && Date.now() - G.lastAct < 60000) { S.playMs = (S.playMs || 0) + 1000; S.sophieMs = (S.sophieMs || 0) + 1000; }
 }, 1000);
 G.nagDue = () => (G.S.playMs || 0) >= NAG_MS;
+// Sophie the beagle visits about every 5 minutes of play.
+G.sophieDue = () => (G.S.sophieMs || 0) >= (G.S.sophieAt || 300000);
+G.sophieDone = () => { G.S.sophieMs = 0; G.S.sophieAt = Math.round((4 + Math.random() * 2) * 60000); };
 const NAG = [
   "Ten minutes on my machines without a break? Uff da. Your eyes are going square. Chore time.",
   "You've been sitting here so long the stool's got your shape. Up! I've got a job for you.",
@@ -317,4 +322,92 @@ RUN.dishes = (pay, id) => {
   cv.addEventListener('pointercancel', () => { down = false; });
   dirty(); ctl.progress(0, `0 of ${N} plates`);
 };
+// ---------- 8. ice the Christmas cookies ----------
+const star = (cx, cy, R, r, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / n, d = i % 2 ? r : R; return [cx + d * Math.cos(a), cy + d * Math.sin(a)]; });
+const COOKIES = [
+  { name: 'star', fill: '#e8b060', pts: star(100, 104, 84, 38) },
+  { name: 'tree', fill: '#d9a05a', pts: [[100, 14], [140, 66], [122, 66], [158, 118], [134, 118], [176, 172], [112, 172], [112, 192], [88, 192], [88, 172], [24, 172], [66, 118], [42, 118], [78, 66], [60, 66]] },
+  { name: 'ornament', fill: '#e0a858', pts: Array.from({ length: 28 }, (_, i) => [100 + 76 * Math.cos(i / 28 * Math.PI * 2), 110 + 76 * Math.sin(i / 28 * Math.PI * 2)]) },
+  { name: 'bell', fill: '#e4b468', pts: [[100, 18], [122, 30], [132, 60], [140, 120], [170, 160], [30, 160], [60, 120], [68, 60], [78, 30]] },
+  { name: 'stocking', fill: '#d89c50', pts: [[70, 18], [130, 18], [130, 120], [168, 150], [160, 186], [96, 186], [70, 150]] },
+];
+RUN.cookies = (pay, id) => {
+  const N = COOKIES.length;
+  const ctl = open(id, 'Ice the Christmas cookies', "Christmas cookies for the whole family. Pipe the icing right on the dotted line. Steady hands, darling.",
+    `<div class="dish cookiebox"><canvas id="ck" width="200" height="200" aria-label="Christmas cookie. Trace the dotted line with icing."></canvas></div><p class="muted" id="ckN">Cookie 1 of ${N}</p>`);
+  const cv = $('ck'), c = cv.getContext('2d');
+  let k = 0, pts = [], hit = [], down = false, lastPt = null, iced = [];
+  const sample = poly => { const out = []; for (let i = 0; i < poly.length; i++) { const [a, b] = [poly[i], poly[(i + 1) % poly.length]], n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 6)); for (let t = 0; t < n; t++) out.push([a[0] + (b[0] - a[0]) * t / n, a[1] + (b[1] - a[1]) * t / n]); } return out; };
+  const draw = () => {
+    const ck = COOKIES[k];
+    c.clearRect(0, 0, 200, 200);
+    c.fillStyle = '#5a2a14'; c.fillRect(0, 0, 200, 200);
+    c.beginPath(); ck.pts.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath();
+    c.fillStyle = ck.fill; c.fill(); c.strokeStyle = '#a0602a'; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#ffffff88'; pts.forEach(([x, y], i) => { if (!hit[i]) { c.beginPath(); c.arc(x, y, 1.8, 0, 7); c.fill(); } });
+    c.strokeStyle = '#fffdf6'; c.lineWidth = 7; c.lineCap = 'round'; c.lineJoin = 'round';
+    iced.forEach(s => { c.beginPath(); s.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); });
+  };
+  const next = () => { const ck = COOKIES[k]; pts = sample(ck.pts.map(([x, y]) => [100 + (x - 100) * 0.86, 104 + (y - 104) * 0.86])); hit = pts.map(() => false); iced = []; draw(); };
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * 200 / r.width, (e.clientY - r.top) * 200 / r.height]; };
+  const pipe = e => {
+    if (!down || ctl.done) return; e.preventDefault();
+    const p = pt(e); iced[iced.length - 1].push(p);
+    pts.forEach(([x, y], i) => { if (!hit[i] && Math.hypot(x - p[0], y - p[1]) < 13) hit[i] = true; });
+    if (Math.random() < 0.2) Snd.sfx.glue();
+    draw();
+    const cov = hit.filter(Boolean).length / hit.length;
+    ctl.progress((k + Math.min(1, cov / 0.9)) / N, `Cookie ${k + 1} of ${N}: ${Math.floor(Math.min(1, cov / 0.9) * 100)}% iced`);
+    if (cov >= 0.9) {
+      down = false;
+      for (let s = 0; s < 40; s++) { c.fillStyle = pick(['#ff3d3d', '#3dd35a', '#ffe14a', '#3da0ff', '#fff']); c.fillRect(30 + Math.random() * 140, 30 + Math.random() * 150, 3, 6); }
+      k++; Snd.sfx.right(); G.buzz(20);
+      if (k >= N) { ctl.progress(1, `${N} of ${N} cookies`); ctl.finish(pay, 'Beautiful. I may eat one. Or five.'); return; }
+      G.mq(pick(['Sprinkles! Next cookie.', "That one's going to Grandma's plate.", "Don't lick the piping bag. I see you.", 'Steady. These are for the whole family.']));
+      $('ckN').textContent = `Cookie ${k + 1} of ${N}`;
+      setTimeout(next, 700);
+    }
+  };
+  cv.addEventListener('pointerdown', e => { if (ctl.done) return; down = true; iced.push([]); cv.setPointerCapture(e.pointerId); pipe(e); });
+  cv.addEventListener('pointermove', pipe);
+  cv.addEventListener('pointerup', () => { down = false; });
+  cv.addEventListener('pointercancel', () => { down = false; });
+  next(); ctl.progress(0, `Cookie 1 of ${N}: 0% iced`);
+};
+
+// ---------- 9. push Elaine's cart at the junk store ----------
+const CART_ITEMS = ['lamp', 'radio', 'teacup', 'record', 'guitar', 'bear', 'toy', 'popcorn', 'drum', 'cards', 'amp', 'dolls', 'coins', 'mic'];
+RUN.cart = (pay, id) => {
+  const STEPS = 49, items = CART_ITEMS.slice().sort(() => Math.random() - 0.5).slice(0, 7);
+  const ctl = open(id, 'Push the cart', "Push my cart around the junk store, darling. Left, right, left, right. I'll fill it up as we go.",
+    `<div class="aisle" id="aisle"><div class="shelf" id="shelf"></div>
+       <div class="cart" id="cart"><div class="load" id="load"></div><svg viewBox="0 0 200 140" aria-hidden="true"><path d="M8 10h22l18 86h120l20-66H40" fill="none" stroke="#c9ccd2" stroke-width="7" stroke-linejoin="round"/><g stroke="#9aa0a8" stroke-width="3"><path d="M44 50h140M48 70h128M40 30l14 66M80 30l6 66M120 30l2 66M160 30l-4 66"/></g><circle cx="64" cy="122" r="12" fill="#222" stroke="#888" stroke-width="4"/><circle cx="150" cy="122" r="12" fill="#222" stroke="#888" stroke-width="4"/></svg></div></div>
+     <div class="pads"><button class="pad" id="padL" type="button">Left</button><button class="pad" id="padR" type="button">Right</button></div>`);
+  let steps = 0, last = null, got = 0, scroll = 0;
+  const shelf = $('shelf');
+  const tap = side => {
+    if (ctl.done) return;
+    const pad = $(side === 'L' ? 'padL' : 'padR'); pad.classList.remove('hit'); void pad.offsetWidth; pad.classList.add('hit');
+    if (side === last) { Snd.sfx.wrong(); $('cart').classList.remove('wobble'); void $('cart').offsetWidth; $('cart').classList.add('wobble'); if (Math.random() < 0.4) G.mq(pick(['Other foot, darling!', 'Left, RIGHT. Alternate!', "You're steering us into the teacups."])); return; }
+    last = side; steps++; scroll += 18; shelf.style.backgroundPositionX = -scroll + 'px';
+    Snd.sfx.click(); G.buzz(6);
+    $('cart').classList.remove('roll'); void $('cart').offsetWidth; $('cart').classList.add('roll');
+    if (steps % 7 === 0 && got < items.length) {
+      const k = items[got++], el = document.createElement('div'); el.className = 'buy'; el.innerHTML = G.use(k);
+      el.style.left = (8 + ((got - 1) % 4) * 22 + Math.random() * 6) + '%'; el.style.bottom = (Math.floor((got - 1) / 4) * 30 + 4) + '%';
+      el.style.setProperty('--r', (Math.random() * 40 - 20) + 'deg');
+      $('load').appendChild(el); Snd.sfx.pop();
+      G.mq(pick(["Ooh, I'll take that.", "That's coming home with me.", 'Into the cart!', "Don't tell me what it costs.", 'I can fix that up.', 'Another treasure!']) + ` (${L().NAMES[k] || k})`);
+    }
+    ctl.progress(steps / STEPS, `${got} treasures in the cart · ${steps} of ${STEPS} steps`);
+    if (steps >= STEPS) ctl.finish(pay, "The cart's full and so is my heart. To the checkout!");
+  };
+  $('padL').onpointerdown = e => { e.preventDefault(); tap('L'); };
+  $('padR').onpointerdown = e => { e.preventDefault(); tap('R'); };
+  const key = e => { if (!$('padL')) { removeEventListener('keydown', key); return; } if (e.key === 'ArrowLeft') tap('L'); if (e.key === 'ArrowRight') tap('R'); };
+  addEventListener('keydown', key);
+  ctl.cleanup = () => removeEventListener('keydown', key);
+  ctl.progress(0, `0 treasures in the cart · 0 of ${STEPS} steps`);
+};
+const L = () => window.Logic;
 })();

@@ -1,4 +1,5 @@
-// Lady Elaine's 7s — bonus mini-games: Yard Sale (Minor), Junk Store (Major), Fix the Jukebox (Grand), Glow Putt (Pipestone).
+// Lady Elaine's 7s — bonus mini-games: Elaine's Trunk (Mini), Yard Sale (Minor), Junk Store (Major), Fix the Jukebox (Grand),
+// Glow Putt (Pipestone) and 7s From the Sky (Nanny's). Every one of them also earns free spins.
 (() => {
 'use strict';
 const G = window.G, L = window.Logic, Snd = window.Snd, $ = G.$, fmt = G.fmt;
@@ -23,6 +24,80 @@ function timingBar(el, speed = 1) {
   });
 }
 const MINI = G.MINI = {};
+
+// ---------- Elaine's Trunk (Mini jackpot) ----------
+const TRUNK = [['toy', 'A tin wind-up toy'], ['cards', 'Binder of baseball cards'], ['bear', 'Stuffed teddy bear'], ['coins', 'Notebook of rare coins'], ['popcorn', 'Vintage popcorn popper'], ['dolls', 'Box of vintage dolls']];
+MINI.trunk = (value, bet) => new Promise(resolve => {
+  // The jackpot is already yours. Every item in the trunk is worth something; you get to pull out three.
+  const items = shuffle(TRUNK.slice()), vals = split(Math.round(value * 0.5), 6);
+  let picks = 0, total = value;
+  G.openModal(`<h2>Elaine's Trunk</h2>
+    <svg class="jarart trunkart" viewBox="0 0 340 200" aria-hidden="true"><use href="#trunkBig"/></svg>
+    ${G.host("I keep everything in the trunk of my car, darling. Reach in and pull out three. Don't touch the snacks.")}
+    <div class="trunk" id="trunk">${items.map((_, i) => `<button class="box" type="button" data-i="${i}" aria-label="Mystery item ${i + 1}"><span>?</span></button>`).join('')}</div>
+    <div class="tally">Mini jackpot plus treasures: <b id="kTot">${fmt(value)}</b></div><div id="kEnd"></div>`, "Elaine's Trunk bonus", true);
+  $('trunk').onclick = async e => {
+    const b = e.target.closest('.box'); if (!b || b.disabled || picks >= 3) return;
+    const i = +b.dataset.i, [k, n] = items[i], v = vals[i]; picks++; total += v;
+    b.disabled = true; b.classList.add('open'); b.innerHTML = `${G.use(k)}<small>${G.esc(n)}</small><span class="price">${G.short(v)}</span>`;
+    Snd.sfx.pop(); setTimeout(Snd.sfx.coin, 150);
+    const r = b.getBoundingClientRect(); G.coins(12, r.left + r.width / 2, r.top + r.height / 2);
+    G.countTo($('kTot'), total - v, total, 500);
+    G.mq({ toy: "My old wind-up toy! Still walks better than your uncle.", cards: 'The baseball cards! There might be a rookie card in there.', bear: "Mister Bear! He's been riding in there since 1979.", coins: 'My coin book! Careful, those are rare.', popcorn: 'The popcorn popper! Movie night at my place.', dolls: "My dolls! Still in the box. That's where the value is, darling." }[k]);
+    if (picks < 3) return;
+    await G.sleep(1100);
+    [...$('trunk').children].forEach((c, j) => { if (!c.disabled) { c.disabled = true; c.classList.add('open', 'passed'); c.innerHTML = `${G.use(items[j][0])}<small>${G.esc(items[j][1])}</small><span class="price">${G.short(vals[j])}</span>`; } });
+    G.mq("Close the trunk before something falls out. Plus I'm giving you 3 free spins.");
+    $('kEnd').innerHTML = `<div class="big-amt">${fmt(total)}</div><p class="fsbadge">+3 free spins</p><button class="cta gold" id="kDone" type="button">Slam the trunk</button>`;
+    G.event('mini', 1);
+    $('kDone').onclick = () => { G.closeModal(); resolve(total); };
+  };
+});
+
+// ---------- 7s From the Sky (Nanny's Only 7s): tap the falling 7s for free spins ----------
+MINI.sky = bet => new Promise(resolve => {
+  const SECS = 20, KINDS = ['r7', 'b7', 'g7', 'pk7', 'e7', 'p7'];
+  let pts = 0, left = SECS, over = false, spawnT = 0, clockT = 0;
+  const spinsFor = p => Math.min(20, 2 + Math.floor(p / 3));
+  G.openModal(`<h2>7s From the Sky</h2>
+    ${G.host("It's raining sevens! Tap them before they hit the ground. Rainbow 7s count triple.")}
+    <div class="skybar"><span>Time <b id="skyT">${SECS}</b></span><span>Caught <b id="skyP">0</b></span><span>Free spins <b id="skyF">${spinsFor(0)}</b></span></div>
+    <div class="sky" id="sky" aria-label="Falling sevens. Tap them."></div><div id="skyEnd"></div>`, '7s From the Sky bonus', true);
+  const sky = $('sky');
+  const drop = () => {
+    if (over) return;
+    const W = sky.clientWidth, H = sky.clientHeight, sz = Math.max(46, Math.min(72, W / 6));
+    const gold = Math.random() < 0.12, k = gold ? 'rb7' : KINDS[Math.floor(Math.random() * KINDS.length)];
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'seven' + (gold ? ' gold' : '');
+    el.setAttribute('aria-label', gold ? 'Rainbow seven' : 'Seven');
+    el.innerHTML = G.use(k); el.style.width = el.style.height = sz + 'px';
+    el.style.left = Math.random() * (W - sz) + 'px';
+    sky.appendChild(el);
+    const dur = (G.reduce ? 3200 : 1500 + Math.random() * 1000) * (gold ? 0.8 : 1) * Math.max(0.7, left / SECS + 0.3);
+    const a = el.animate([{ transform: `translateY(${-sz}px) rotate(${Math.random() * 40 - 20}deg)` }, { transform: `translateY(${H}px) rotate(${Math.random() * 60 - 30}deg)` }], { duration: dur, easing: 'cubic-bezier(.4,.05,.8,.6)' });
+    a.onfinish = () => el.remove();
+    el.onpointerdown = e => {
+      e.preventDefault(); if (over || el.dataset.hit) return; el.dataset.hit = 1;
+      pts += gold ? 3 : 1; a.pause(); el.classList.add('caught');
+      Snd.sfx[gold ? 'sparkle' : 'coin'](); G.buzz(10); G.coins(gold ? 10 : 4, e.clientX, e.clientY);
+      $('skyP').textContent = pts; $('skyF').textContent = spinsFor(pts);
+      setTimeout(() => el.remove(), 250);
+    };
+    spawnT = setTimeout(drop, (G.reduce ? 700 : 300 + Math.random() * 260) * (left > 7 ? 1 : 0.75));
+  };
+  const finish = () => {
+    over = true; clearTimeout(spawnT); clearInterval(clockT);
+    [...sky.children].forEach(c => c.getAnimations().forEach(a => a.pause()));
+    const n = spinsFor(pts);
+    Snd.sfx.bells();
+    G.mq(pts >= 30 ? 'Look at those hands! Nanny is proud.' : pts >= 14 ? 'Nice catching, darling.' : "Butterfingers. And not the good kind.");
+    $('skyEnd').innerHTML = `<div class="big-amt">${n} free spins</div><button class="cta gold" id="skyDone" type="button">Play them</button>`;
+    G.event('mini', 1);
+    $('skyDone').onclick = () => { G.closeModal(); resolve(n); };
+  };
+  clockT = setInterval(() => { left--; $('skyT').textContent = left; if (left <= 3 && left > 0) Snd.sfx.tick(); if (left <= 0) finish(); }, 1000);
+  setTimeout(drop, 400);
+});
 
 // ---------- Yard Sale (Minor jackpot) ----------
 const YARD = [['lamp', 'A lamp with no shade'], ['teacup', 'Depression-glass teacup'], ['radio', 'Tube radio, probably works'], ['record', 'A box of records'], ['palette', 'Paint-by-number set'], ['candy', 'Unopened candy tin'], ['mic', 'Karaoke microphone'], ['guitar', 'A guitar with five strings'], ['note', 'Sheet music, 1962']];
@@ -53,7 +128,7 @@ MINI.yard = (value, bet) => new Promise(resolve => {
     const final = Math.round(total * (1 + 0.1 * q));
     Snd.sfx[q > 0.7 ? 'cup' : 'tag']();
     G.mq(q > 0.85 ? 'They practically paid ME to take it. Perfect!' : q > 0.5 ? 'Good haggle. I taught you well.' : "Eh, you paid full price. Rookie.");
-    $('yHag').innerHTML = `<div class="big-amt">${fmt(final)}</div><button class="cta gold" id="yDone" type="button">Load up the car</button>`;
+    $('yHag').innerHTML = `<div class="big-amt">${fmt(final)}</div><p class="fsbadge">+5 free spins</p><button class="cta gold" id="yDone" type="button">Load up the car</button>`;
     G.event('mini', 1);
     $('yDone').onclick = () => { G.closeModal(); resolve(final); };
   };
@@ -96,7 +171,7 @@ MINI.junk = (value, bet) => new Promise(resolve => {
     const final = total;
     await G.sleep(900);
     G.mq("That's a full trunk. The junk store owner is crying.");
-    $('jFix').innerHTML = `<div class="big-amt">${fmt(final)}</div><button class="cta gold" id="jDone" type="button">Haul it home</button>`;
+    $('jFix').innerHTML = `<div class="big-amt">${fmt(final)}</div><p class="fsbadge">+7 free spins</p><button class="cta gold" id="jDone" type="button">Haul it home</button>`;
     G.event('mini', 1);
     $('jDone').onclick = () => { G.closeModal(); resolve(final); };
   };
@@ -141,7 +216,7 @@ MINI.jukebox = (value, bet) => new Promise(resolve => {
       const final = Math.round(value * (1 + 0.05 * right));
       $('jbArt').classList.add('lit'); Snd.riff(); G.firework(); setTimeout(() => G.firework(), 500);
       G.mq(right === 7 ? 'All seven! It plays like 1958! Rock on, darling!' : `${right} of 7 right. It plays! Mostly heavy metal now.`);
-      $('fEnd').innerHTML = `<div class="big-amt">${fmt(final)}</div><button class="cta gold" id="fDone" type="button">Crank it up</button>`;
+      $('fEnd').innerHTML = `<div class="big-amt">${fmt(final)}</div><p class="fsbadge">+10 free spins</p><button class="cta gold" id="fDone" type="button">Crank it up</button>`;
       G.event('mini', 1);
       $('fDone').onclick = () => { G.closeModal(); Snd.music.play(G.THEMES[G.curMachine() || 'classic'].music); resolve(final); };
     };
@@ -230,7 +305,7 @@ MINI.putt = bet => new Promise(resolve => {
     hole++;
     if (hole >= 7) {
       G.event('mini', 1);
-      $('pEnd').innerHTML = `<div class="big-amt">${fmt(total)}</div><button class="cta gold" id="pDone" type="button">Turn the lights back on</button>`;
+      $('pEnd').innerHTML = `<div class="big-amt">${fmt(total)}</div><p class="fsbadge">+5 free spins</p><button class="cta gold" id="pDone" type="button">Turn the lights back on</button>`;
       $('pDone').onclick = () => { G.closeModal(); resolve(total); };
       return;
     }
