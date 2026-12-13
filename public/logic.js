@@ -54,10 +54,11 @@
   // Shared progressive jackpots, won through the Cookie Jar on every machine.
   // bonus: the average extra a player earns in the jackpot's mini-game (Yard Sale, Junk Store, Jukebox).
   const JACKPOTS = [
-    { name: 'Mini',  base: 10,  odds: 0.72, feed: 0.004, bonus: 1,    game: null },
-    { name: 'Minor', base: 47,  odds: 0.22, feed: 0.003, bonus: 1.25, game: 'yard' },
-    { name: 'Major', base: 177, odds: 0.05, feed: 0.002, bonus: 1.25, game: 'junk' },
-    { name: 'Grand', base: 777, odds: 0.01, feed: 0.001, bonus: 1.2,  game: 'jukebox' },
+    // Most Cookie Jars lead to a mini-game (about 9 in 10), so jackpots are frequent and modest.
+    { name: 'Mini',  base: 5,   odds: 0.10, feed: 0.002,  bonus: 1,    game: null },
+    { name: 'Minor', base: 10,  odds: 0.62, feed: 0.0015, bonus: 1.25, game: 'yard' },
+    { name: 'Major', base: 25,  odds: 0.24, feed: 0.001,  bonus: 1.25, game: 'junk' },
+    { name: 'Grand', base: 100, odds: 0.04, feed: 0.0005, bonus: 1.2,  game: 'jukebox' },
   ];
   const JACKPOT_EV = JACKPOTS.reduce((a, j) => a + j.odds * j.base * j.bonus, 0);
   function pickTier(rand) {
@@ -174,8 +175,11 @@
     if (m.scale == null) m.scale = 1;
   });
   // Tuned by tools/sim.js so each machine returns about 96% over the long run.
-  const SCALES = { classic: 0.929, pipestone: 1.792, junk: 1.228, easel: 1.288, metal: 8.243, diner: 0.383, jukebox: 6.88 };
+  const SCALES = { classic: 0.795, pipestone: 1.338, junk: 0.988, easel: 1.017, metal: 6.648, diner: 0.275, jukebox: 6.033 };
   for (const k in SCALES) M[k].scale = SCALES[k];
+  // Extra chance per paid spin of a pig rush, tuned so the Cookie Jar lands about once every 70 spins.
+  const JAR_BOOST = { classic: 0.009, pipestone: 0.011, junk: 0.01, easel: 0.011, metal: 0.01, diner: 0.012, jukebox: 0.009 };
+  for (const k in JAR_BOOST) M[k].jarBoost = JAR_BOOST[k];
 
   // ---------- evaluation ----------
   function windowAt(m, stops, heights) {
@@ -257,6 +261,9 @@
     const unit = bet * m.scale / m.D, mult = opts.mult || 1;
     if (m.type === 'cluster') {
       let grid = Array.from({ length: m.reels }, () => Array.from({ length: m.rows }, () => weighted(m.weights, rand)));
+      if (!opts.free && m.jarBoost && rand() < m.jarBoost) {
+        for (let k = scatterCells(grid, 'pig').length; k < 3; k++) { let x, y; do { x = Math.floor(rand() * m.reels); y = Math.floor(rand() * m.rows); } while (grid[x][y] === 'pig'); grid[x][y] = 'pig'; }
+      }
       const jp = jackpotHit(m, grid);
       const steps = []; let total = 0, cm = 1, g = grid;
       for (let n = 0; n < 30; n++) {
@@ -275,7 +282,18 @@
     }
     const heights = m.heights ? m.strips.map(() => Number(weighted(m.heights, rand))) : null;
     const stops = m.strips.map(s => Math.floor(rand() * s.length));
-    const grid = windowAt(m, stops, heights);
+    let grid = windowAt(m, stops, heights);
+    // Pig rush: now and then a reel is nudged to a real pig position so the Cookie Jar comes about every 70 spins.
+    if (!opts.free && m.jarBoost && rand() < m.jarBoost) {
+      reelsWith(m, 'pig').forEach(r => {
+        if (grid[r].includes('pig')) return;
+        const s = m.strips[r], n = s.length, pigs = [];
+        s.forEach((x, i) => { if (x === 'pig') pigs.push(i); });
+        const row = Math.floor(rand() * grid[r].length), i = pigs[Math.floor(rand() * pigs.length)];
+        stops[r] = (i - row + 1 + n) % n;
+      });
+      grid = windowAt(m, stops, heights);
+    }
     let feature = null;
     if (m.blizzard && rand() < m.blizzard.p) {
       const target = weighted(m.blizzard.targets, rand), k = 3 + Math.floor(rand() * 4), cells = [];
