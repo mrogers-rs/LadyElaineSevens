@@ -56,7 +56,9 @@ G.inChore = false;
 let lastTick = Date.now();
 setInterval(() => {
   const S = G.S, now = Date.now(), dt = Math.min(now - lastTick, 5000); lastTick = now;
-  if (G.screen === 'game' && !document.hidden && !G.inChore && now - G.lastAct < 90000) { S.playMs = (S.playMs || 0) + dt; S.sophieMs = (S.sophieMs || 0) + dt; }
+  const active = G.screen === 'game' && !document.hidden && now - G.lastAct < 90000;
+  if (active) S.totalMs = (S.totalMs || 0) + dt; // total time played, shown on the leaderboard
+  if (active && !G.inChore) { S.playMs = (S.playMs || 0) + dt; S.sophieMs = (S.sophieMs || 0) + dt; }
 }, 1000);
 G.nagDue = () => (G.S.playMs || 0) >= NAG_MS;
 // Sophie the beagle visits about every 5 minutes of play.

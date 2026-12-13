@@ -189,7 +189,9 @@ const G = window.G, Snd = window.Snd, $ = G.$, fmt = G.fmt;
 const API = 'api/leaderboard';
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
 G.lb = null; let lastSync = 0, lastSent = -1, inflight = false;
-const payload = () => { const S = G.S; if (!S.pid) S.pid = uid(); return { id: S.pid, name: S.name, credits: Math.floor(S.credits), level: S.level }; };
+const payload = () => { const S = G.S; if (!S.pid) S.pid = uid(); return { id: S.pid, name: S.name, credits: Math.floor(S.credits), level: S.level, played: Math.floor(S.totalMs || 0) }; };
+// 83 minutes -> '1h 23m'
+G.playTime = ms => { const m = Math.floor((ms || 0) / 60000); return m < 1 ? '<1m' : m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
 G.lbSync = async (force) => {
   const S = G.S; if (!S.name || inflight) return G.lb;
   if (!force && (Date.now() - lastSync < 30000 || Math.floor(S.credits) === lastSent)) return G.lb;
@@ -230,9 +232,9 @@ G.showRich = async () => {
     const rows = lb ? lb.top : [];
     const meIn = rows.some(r => r.me);
     G.openModal(`<h2>Richest Players</h2>${G.host(G.S.name ? `The ten fattest wallets in my casino, ${G.esc(G.S.name)}. Chips only, of course.` : 'The ten fattest wallets in my casino.')}
-      ${note ? `<p class="muted">${note}</p>` : `<ol class="lb">${rows.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span>${i + 1}</span><b>${G.esc(r.name)} <small>Lv ${r.level}</small></b><i>${fmt(r.credits)}</i></li>`).join('') || '<li><span></span><b>Nobody yet. Be the first!</b><i></i></li>'}
-      ${lb && lb.me && !meIn ? `<li class="me"><span>${lb.me.rank}</span><b>${G.esc(G.S.name)}</b><i>${fmt(lb.me.credits)}</i></li>` : ''}</ol>`}
-      <p class="muted">Ranked by chips in hand. Updates while you play.</p>
+      ${note ? `<p class="muted">${note}</p>` : `<ol class="lb">${rows.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span>${i + 1}</span><b>${G.esc(r.name)} <small>Lv ${r.level} · ${G.playTime(r.played)} played</small></b><i>${fmt(r.credits)}</i></li>`).join('') || '<li><span></span><b>Nobody yet. Be the first!</b><i></i></li>'}
+      ${lb && lb.me && !meIn ? `<li class="me"><span>${lb.me.rank}</span><b>${G.esc(G.S.name)} <small>${G.playTime(lb.me.played)} played</small></b><i>${fmt(lb.me.credits)}</i></li>` : ''}</ol>`}
+      <p class="muted">Ranked by chips in hand. Play time counts while you're at a machine. Updates while you play.</p>
       <button class="cta ghost" id="rName" type="button">Change my name</button>
       <button class="cta ghost" id="mClose" type="button">Close</button>`, 'Richest players');
     $('mClose').onclick = G.closeModal; $('rName').onclick = () => G.askName(() => G.showRich(), true);

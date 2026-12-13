@@ -107,6 +107,7 @@ function showMenu() {
 // ---------- wiring ----------
 $('homeBtn').onclick = showMenu;
 $('jarBtn').onclick = G.showAllowance;
+$('lbBtn').onclick = () => G.showRich();
 $('begBtn').onclick = G.chores;
 $('modal').addEventListener('click', e => { if (e.target === $('modal') && !G.modalLocked) G.closeModal(); });
 document.addEventListener('keydown', e => {

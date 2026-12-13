@@ -646,3 +646,7 @@ a.cta{display:grid;place-items:center;text-decoration:none;color:inherit}
 
 /* the multiplier label inside the free-spins bar sits in line, not floating */
 .hud .free .mult{position:static;transform:none;box-shadow:none;background:none;padding:0;animation:none}
+/* leaderboard button in the top bar */
+.top .trophy{display:grid;place-items:center;padding:0;background:#ffffff12;border:1px solid var(--line)}
+.top .trophy svg{width:28px;height:28px}
+@media (max-width:380px){.top .trophy{width:40px}.lvl{flex-basis:56px}}
