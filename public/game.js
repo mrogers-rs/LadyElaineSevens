@@ -435,7 +435,16 @@ function chore() {
     ${hostHtml(esc(opener))}
     <div class="chore"><svg viewBox="-40 -30 420 320" id="choreSvg" aria-label="Broken pig cookie jar">
       <defs>${polys.map((p, i) => `<clipPath id="sh${i}"><polygon points="${ps(p)}"/></clipPath>`).join('')}</defs>
-      ${order.map(i => { const dx = (Math.random() - 0.5) * 120, dy = (Math.random() - 0.5) * 90, a = (Math.random() - 0.5) * 70; return `<g class="shard" data-i="${i}" style="transform:translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) rotate(${a.toFixed(0)}deg)"><g clip-path="url(#sh${i})"><use href="#pigBig"/></g></g>`; }).join('')}
+      ${order.map(i => {
+        // Scatter around the piece's own centre and keep it fully inside the view box (-40..380 by -30..290).
+        const poly = polys[i], cxp = poly.reduce((s, q) => s + q[0], 0) / 4, cyp = poly.reduce((s, q) => s + q[1], 0) / 4;
+        const rad = Math.max(...poly.map(q => Math.hypot(q[0] - cxp, q[1] - cyp))) + 6;
+        const rnd = (lo, hi) => lo + Math.random() * Math.max(0, hi - lo);
+        const dx = rnd(Math.max(-90, -40 + rad - cxp), Math.min(90, 380 - rad - cxp));
+        const dy = rnd(Math.max(-70, -30 + rad - cyp), Math.min(70, 290 - rad - cyp));
+        const a = (Math.random() - 0.5) * 50;
+        return `<g class="shard" data-i="${i}" style="transform-box:view-box;transform-origin:${cxp.toFixed(0)}px ${cyp.toFixed(0)}px;transform:translate(${dx.toFixed(0)}px,${dy.toFixed(0)}px) rotate(${a.toFixed(0)}deg)"><polygon class="hit" points="${ps(poly)}"/><g clip-path="url(#sh${i})"><use href="#pigBig"/></g><polygon class="edge" points="${ps(poly)}"/></g>`;
+      }).join('')}
       <g class="seams" id="seams" fill="none" stroke="#ffd84a" stroke-width="3" stroke-linejoin="round">${seams.map(s => `<polyline points="${s}"/>`).join('')}</g>
     </svg></div>
     <p class="muted" id="choreCount">Tap each piece to glue it back. 0 of 12</p>
