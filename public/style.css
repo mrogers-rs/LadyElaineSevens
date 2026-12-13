@@ -349,3 +349,39 @@ body.bounce .host svg{animation:hop .5s 3}
 .devg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .devg button{background:#ffffff14;border:1px solid var(--line);font-size:13px;font-weight:600;padding:6px 8px;line-height:1.15}
 .devg button small{display:block;color:var(--mute);font-weight:400}
+
+/* short phones: give the reels the room */
+@media (max-height:780px){
+  #game .host{margin:0 0 4px}
+  #game .host svg{width:52px}
+  #game .bubble{min-height:0;padding:6px 12px;font-size:14px;line-height:1.25}
+  #game .cab{padding:7px;gap:6px}
+  #game .topper{padding:4px 6px 5px}
+  #game .topper h2{font-size:clamp(18px,5.4vw,24px)}
+  #game .bulbs{padding:3px 2px}
+  #game .bulbs i{width:5px;height:5px}
+  #game .jps div{padding:1px;font-size:10px}
+  #game .hud .tip{display:none}
+  #game .hud:has(.tip){display:none}
+  #game .lcd>div{padding:2px 8px}
+  #game .lcd .w b{font-size:17px}
+  #game .lcd .m{font-size:13px}
+  #game .small-btn,#game .bet button{min-height:40px}
+  #game .spin,#game .beg{min-height:52px}
+}
+@media (max-height:620px){
+  #game .host svg{width:40px}
+  #game .bubble{font-size:13px;padding:4px 10px}
+  #game .jps{display:none}
+  #game .lcd .w{min-width:80px}
+}
+@media (max-width:420px){
+  .jar span{display:none}
+  .jar{padding:0 6px}
+  .top{gap:6px}
+}
+@media (max-width:340px){
+  .lvl{flex-basis:56px;font-size:12px}
+  .credits{padding-right:8px}
+  .chip{width:26px;height:26px;font-size:13px}
+}

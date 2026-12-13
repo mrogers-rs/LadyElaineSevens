@@ -34,10 +34,43 @@ G.chores = () => {
   $('chList').onclick = e => { const b = e.target.closest('.chorebtn'); if (b && !b.disabled) G.runChore(b.dataset.c); };
   $('mClose').onclick = G.closeModal;
 };
-G.runChore = id => { Snd.audio(); RUN[id](G.chorePay(), id); };
+let nagMode = false;
+G.runChore = (id, nag = false) => {
+  Snd.audio(); nagMode = nag;
+  const S = G.S, pay = nag ? Math.round(777 * (1 + (S.level - 1) * 0.1)) : G.chorePay();
+  RUN[id](pay, id);
+};
+
+// ---------- the 10-minute nag: Elaine makes you take a chore break ----------
+const NAG_MS = 10 * 60000;
+G.lastAct = 0;
+setInterval(() => {
+  const S = G.S;
+  if (G.screen === 'game' && !document.hidden && !G.modalOpen && Date.now() - G.lastAct < 60000) { S.playMs = (S.playMs || 0) + 1000; }
+}, 1000);
+G.nagDue = () => (G.S.playMs || 0) >= NAG_MS;
+const NAG = [
+  "Ten minutes on my machines without a break? Uff da. Your eyes are going square. Chore time.",
+  "You've been sitting here so long the stool's got your shape. Up! I've got a job for you.",
+  "Ten minutes, darling. In my day we went outside. Do this chore and I'll let you back on.",
+  "That's enough spinning for one sitting. Even I take breaks, and I went to a metal concert last month.",
+  "Hands off the button. You've been at it too long. I need help around here.",
+  "Are you still here? The cookie jar's empty, the dishes are dirty and you're spinning. Chore. Now.",
+];
+G.nag = () => {
+  const c = G.pick(CHORES);
+  Snd.sfx.wrong(); G.buzz([60, 40, 60]);
+  G.openModal(`<h2>Break time!</h2>${G.host(G.esc(G.pick(NAG)))}
+    <div class="chorelist"><div class="chorebtn">${G.use(c.icon)}<span><b>${c.name}</b><small>${c.blurb}</small></span></div></div>
+    <p class="muted">No more spins until it's done. Elaine pays for it, of course. She's not a monster.</p>
+    <button class="cta gold" id="nagGo" type="button">Fine, I'll do it</button>`, 'Chore break', true);
+  if (G.S.voice) Snd.speak($('mquip').textContent);
+  $('nagGo').onclick = () => G.runChore(c.id, true);
+};
 
 // ---------- shared frame ----------
 function open(id, title, opener, body) {
+  const nag = nagMode; nagMode = false;
   G.openModal(`<h2>${title}</h2>${G.host(G.esc(opener))}<div class="chore">${body}</div>
     <div class="bar"><i id="choreBar"></i></div><p class="muted" id="choreCount"></p>
     <button class="cta ghost" id="choreQuit" type="button">Give up</button>`, title + ' chore', true);
@@ -47,7 +80,9 @@ function open(id, title, opener, body) {
     progress(p, text) { $('choreBar').style.width = Math.min(100, p * 100) + '%'; if (text != null) $('choreCount').textContent = text; },
     finish(pay, line) {
       if (finished) return; finished = true;
-      const S = G.S; resetDay(); S.begs++; if (!S.choresDone.includes(id)) S.choresDone.push(id); S.credits += pay; S.choresTotal = (S.choresTotal || 0) + 1; G.save();
+      const S = G.S; resetDay();
+      if (nag) S.playMs = 0; else { S.begs++; if (!S.choresDone.includes(id)) S.choresDone.push(id); }
+      S.credits += pay; S.choresTotal = (S.choresTotal || 0) + 1; G.save();
       G.mq(`${line} Here's ${fmt(pay)} chips. Don't make it a habit.`);
       $('choreQuit').textContent = 'Back to the reels'; $('choreQuit').className = 'cta gold';
       const r = $('sheet').getBoundingClientRect(); G.coins(24, r.left + r.width / 2, r.top + r.height / 2); Snd.sfx.big();

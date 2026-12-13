@@ -130,7 +130,7 @@ function devMenu() {
       <button type="button" data-x="allow">Allowance ready</button><button type="button" data-x="day7">Allowance day 7</button>
       <button type="button" data-x="candy">Fill candy dish</button><button type="button" data-x="chal">Finish challenges</button>
       <button type="button" data-x="tree">Find a relative</button><button type="button" data-x="level">+1 level</button>
-      <button type="button" data-x="chores">Reset chores</button><button type="button" data-x="sd">Showdown results</button></div>
+      <button type="button" data-x="chores">Reset chores</button><button type="button" data-x="nag">10-minute nag now</button><button type="button" data-x="sd">Showdown results</button></div>
     <button class="cta" id="mClose" type="button">Close</button>`, 'Test menu');
   $('mClose').onclick = G.closeModal;
   $('devM').onclick = e => { const b = e.target.closest('button'); if (b) { devM = b.dataset.m; devMenu(); } };
@@ -175,6 +175,7 @@ function devMenu() {
     if (x === 'day7') { const d = new Date(); d.setDate(d.getDate() - 1); S.lastClaim = G.dayKey(d); S.streak = 6; G.closeModal(); G.showAllowance(); }
     if (x === 'candy') { S.candyTs = Date.now() - 3 * 77 * 60000; G.toast('Candy dish is full'); }
     if (x === 'chal') { const ch = G.challenges(); ch.list.forEach(c => { c.p = 0; c.done = false; }); ch.bonus = false; ['spin', 'win', 'big', 'machines', 'jackpot', 'bonus', 'mini', 'lucky', 'chore'].forEach(k => G.event(k, 999)); G.closeModal(); }
+    if (x === 'nag') { S.playMs = 10 * 60000; G.closeModal(); G.toast('Elaine nags on your next spin'); }
     if (x === 'tree') G.treeDrop(true);
     if (x === 'level') { G.gainXp(G.xpNeed(S.level) - S.xp); }
     if (x === 'chores') { S.begDay = null; S.begs = 0; S.choresDone = []; G.toast('Chores reset'); }

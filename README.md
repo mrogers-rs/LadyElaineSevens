@@ -46,6 +46,7 @@ Every machine is tuned to about 96% return.
   - wash the burger dishes.
 
   The pay drops with each beg.
+- **The 10-minute nag**: after every 10 minutes of active play, Elaine stops the reels, scolds you for playing too long and hands you a random chore. No spins until it's done; it pays chips and resets the clock.
 - Music per machine, sound effects, and an optional spoken Elaine voice (Menu).
 
 ## Temporary test setup

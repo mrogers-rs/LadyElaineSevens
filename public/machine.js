@@ -49,14 +49,24 @@ G.openMachine = mid => {
   cur = randomGrid();
   G.S.last = mid; G.save();
   G.screen = 'game';
-  requestAnimationFrame(() => { cur.forEach((col, r) => paint(r, col)); });
+  requestAnimationFrame(() => { fit(); cur.forEach((col, r) => paint(r, col)); });
   G.refresh();
   Snd.music.play(th.music);
   G.say(mid);
   armIdle();
 };
 G.closeMachine = () => { auto = false; bonus = null; clearTimeout(idleTimer); G.screen = 'lobby'; document.body.style.removeProperty('--bg'); };
-G.resizeReels = () => { if (G.screen === 'game' && !busy && cur) cur.forEach((col, r) => paint(r, col)); };
+// Size the reels to whatever space the phone really has left, so Spin never falls off the bottom.
+function fit() {
+  const game = $('game'), box = $('reelbox'), ar = m.reels / m.rows, probe = 100;
+  box.style.width = probe + 'px';
+  const used = $('cab').getBoundingClientRect().bottom - game.getBoundingClientRect().top + game.scrollTop + 10;
+  const slack = game.clientHeight - used - 14; // space left over with tiny reels (a little spare for the bonus HUD)
+  const availH = box.offsetHeight + Math.max(0, slack);
+  const w = Math.min(box.parentElement.clientWidth - 20, Math.max(160, availH * ar), 560);
+  box.style.width = Math.floor(w) + 'px';
+}
+G.resizeReels = () => { if (G.screen === 'game' && !busy && cur) { fit(); cur.forEach((col, r) => paint(r, col)); } };
 
 // ---------- HUD ----------
 G.refresh = () => {
@@ -208,6 +218,8 @@ function draw(bet, opts) {
 }
 async function spin() {
   if (busy || G.modalOpen) return;
+  if (!bonus && G.nagDue()) { auto = false; G.refresh(); G.nag(); return; }
+  G.lastAct = Date.now();
   const S = G.S, bet = betAmt(), free = !!bonus;
   if (!free && S.credits < bet) { auto = false; G.refresh(); return; }
   Snd.audio(); busy = true; clearWins(); $('win').textContent = '0';
