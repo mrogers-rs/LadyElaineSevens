@@ -216,7 +216,7 @@ G.openModal = (html, label, locked) => {
   $('sheet').scrollTop = 0;
   const f = $('sheet').querySelector('button'); if (f) setTimeout(() => f.focus({ preventScroll: true }), 50);
 };
-G.closeModal = () => { $('modal').hidden = true; $('sheet').innerHTML = ''; G.modalOpen = false; G.modalLocked = false; };
+G.closeModal = () => { G.inChore = false; $('modal').hidden = true; $('sheet').innerHTML = ''; G.modalOpen = false; G.modalLocked = false; };
 G.host = (text, id = 'mquip') => `<div class="host"><svg viewBox="30 10 240 300" aria-hidden="true"><use href="#ladyArt"/></svg><div class="bubble" id="${id}">${text}</div></div>`;
 G.mq = t => { const b = $('mquip'); if (b) { b.textContent = t; b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); } if (S.voice) Snd.speak(t); };
 

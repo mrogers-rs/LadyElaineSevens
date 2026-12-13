@@ -47,10 +47,16 @@ G.runChore = (id, nag = false) => {
 
 // ---------- the 10-minute nag: Elaine makes you take a chore break ----------
 const NAG_MS = 10 * 60000;
+// Play time counts while you're at a machine and active (a spin or a tap in the last 90 seconds),
+// including Cookie Jars, mini-games and bonuses, but not while doing a chore. It measures real elapsed
+// time, because phones slow timers down (more so inside the MikeroSoft launcher's frame).
 G.lastAct = 0;
+G.inChore = false;
+['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (G.screen === 'game') G.lastAct = Date.now(); }, true));
+let lastTick = Date.now();
 setInterval(() => {
-  const S = G.S;
-  if (G.screen === 'game' && !document.hidden && !G.modalOpen && Date.now() - G.lastAct < 60000) { S.playMs = (S.playMs || 0) + 1000; S.sophieMs = (S.sophieMs || 0) + 1000; }
+  const S = G.S, now = Date.now(), dt = Math.min(now - lastTick, 5000); lastTick = now;
+  if (G.screen === 'game' && !document.hidden && !G.inChore && now - G.lastAct < 90000) { S.playMs = (S.playMs || 0) + dt; S.sophieMs = (S.sophieMs || 0) + dt; }
 }, 1000);
 G.nagDue = () => (G.S.playMs || 0) >= NAG_MS;
 // Sophie the beagle visits about every 5 minutes of play.
@@ -77,6 +83,7 @@ G.nag = () => {
 
 // ---------- shared frame ----------
 function open(id, title, opener, body) {
+  G.inChore = true;
   const nag = nagMode; nagMode = false;
   G.openModal(`<h2>${title}</h2>${G.host(G.esc(opener))}<div class="chore">${body}</div>
     <div class="bar"><i id="choreBar"></i></div><p class="muted" id="choreCount"></p>
@@ -98,6 +105,7 @@ function open(id, title, opener, body) {
     cleanup: null,
   };
   $('choreQuit').onclick = () => {
+    G.inChore = false;
     if (ctl.cleanup) ctl.cleanup();
     G.closeModal(); G.refresh();
     if (!finished) G.say('broke', pick(["Quitting already? Fine, I'll do it myself. Again.", 'Lazy. I love you, but lazy.', 'You gave up? I raised you better.']));
