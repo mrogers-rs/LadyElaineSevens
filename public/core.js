@@ -75,21 +75,52 @@ const fresh = () => ({
   sound: true, music: true, voice: false, welcomed: false, biggest: 0, jackpots: 0, last: 'nanny',
   ms: {}, parts: {}, sophieMs: 0, sophieAt: 300000, roshiIn: 100, candyTs: Date.now(), challenges: null, tree: [], showdown: null, unlockAll: true, version: 2,
 });
-let S = fresh();
-try {
-  const s = JSON.parse(localStorage.getItem(KEY));
-  if (s && typeof s.credits === 'number') {
-    S = Object.assign(fresh(), s);
+function parseSave(json) {
+  try {
+    const s = JSON.parse(json);
+    if (!s || typeof s.credits !== 'number') return null;
+    const out = Object.assign(fresh(), s);
     if (!s.version) { // first prototype saved one machine at the top level
-      S.ms.classic = { bet: s.bet ?? 1, spins: s.spins || 0, stops: s.stops || null };
-      delete S.bet; delete S.spins; delete S.stops; S.version = 2; S.unlockAll = true;
+      out.ms.classic = { bet: s.bet ?? 1, spins: s.spins || 0, stops: s.stops || null };
+      delete out.bet; delete out.spins; delete out.stops; out.version = 2; out.unlockAll = true;
     }
-  }
-} catch (e) { }
+    L.ORDER.forEach(id => { if (!out.ms[id]) out.ms[id] = msFresh(); });
+    return out;
+  } catch (e) { return null; }
+}
+let S = fresh();
+try { S = parseSave(localStorage.getItem(KEY)) || S; } catch (e) { }
 L.ORDER.forEach(id => { if (!S.ms[id]) S.ms[id] = msFresh(); });
 Object.defineProperty(G, 'S', { get: () => S, set: v => { S = v; } });
 G.fresh = fresh; G.msFresh = msFresh;
-G.save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+
+// Inside the MikeroSoft Games launcher the game runs in a frame, and iPhones don't keep a framed
+// site's storage between launches. So the launcher keeps a copy of the save: every save is sent to
+// it, and at start-up the game asks for it back and uses whichever copy is newer.
+const LAUNCHER = 'https://mikerosoftgames.pages.dev', GAME_ID = 'ladyelainesevens';
+const framed = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+G.save = () => {
+  S.savedAt = Date.now();
+  const json = JSON.stringify(S);
+  try { localStorage.setItem(KEY, json); } catch (e) { }
+  if (framed) try { window.parent.postMessage({ type: 'mikerosoft:save', game: GAME_ID, data: json }, LAUNCHER); } catch (e) { }
+};
+G.launcherSave = new Promise(res => {
+  if (!framed) { res(null); return; }
+  const done = v => { clearTimeout(t); removeEventListener('message', on); res(v); };
+  const on = e => { if (e.origin === LAUNCHER && e.data && e.data.type === 'mikerosoft:data' && e.data.game === GAME_ID) done(typeof e.data.data === 'string' ? e.data.data : null); };
+  const t = setTimeout(() => done(null), 1200);
+  addEventListener('message', on);
+  try { window.parent.postMessage({ type: 'mikerosoft:load', game: GAME_ID }, LAUNCHER); } catch (e) { done(null); }
+});
+// Use the launcher's copy when it is newer than the one this frame has.
+G.adoptSave = json => {
+  const s = json && parseSave(json);
+  if (!s || (s.savedAt || 0) <= (S.savedAt || 0)) return false;
+  S = s; try { localStorage.setItem(KEY, json); } catch (e) { }
+  Snd.enabled = S.sound; Snd.music.on = S.music;
+  return true;
+};
 Snd.enabled = S.sound; Snd.music.on = S.music;
 
 G.dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

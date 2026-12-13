@@ -125,10 +125,14 @@ const kick = () => { Snd.audio(); Snd.music.play(G.screen === 'game' ? G.THEMES[
 ['pointerdown', 'touchend', 'click'].forEach(e => addEventListener(e, kick));
 
 // ---------- boot ----------
-G.sizeFx(); renderLobby(); G.updateTop(); G.weekShowdown();
+G.sizeFx(); renderLobby(); G.updateTop();
+G.launcherSave.then(json => { if (G.adoptSave(json)) { G.resetShown(G.S.credits); renderLobby(); G.updateTop(); } boot(); });
+function boot() {
+G.weekShowdown();
 const hour = new Date().getHours();
 G.say('greet', hour < 11 ? 'Good morning, darling. Coffee, cookie, spin.' : hour < 17 ? 'Afternoon, darling. Perfect time for a yard sale. Or a spin.' : 'Evening, darling. One more spin before bed. Or seven.');
 if (!G.S.welcomed) welcome();
 else if (!G.S.name) G.askName(() => { if (G.allowanceInfo()) G.showAllowance(); });
 else { if (G.allowanceInfo()) G.showAllowance(); G.lbSync(true); }
+}
 })();
