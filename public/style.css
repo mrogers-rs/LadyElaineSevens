@@ -553,3 +553,27 @@ body.bounce .host svg{animation:hop .5s 3}
   #game .btns .spin{width:64px;height:64px;font-size:14px}
 }
 .box .price{font:400 12px Bungee,sans-serif;color:var(--gold);background:#3a1a08;border-radius:6px;padding:1px 6px}
+
+/* big, obvious "back to the main menu" button */
+.home{flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px 0 10px;border-radius:99px;font:400 15px Bungee,sans-serif;color:#3a0614;background:radial-gradient(circle at 50% 25%,#fff6c0,#f6c453 50%,#b07a12);box-shadow:0 0 0 2px #fff3c0,0 4px 0 #6d4a00,0 0 16px #f6c45388;text-shadow:0 1px 0 #fff8}
+.home .arr{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#3a0614;color:#ffe39a;font-size:12px;text-shadow:none}
+.home:active{transform:translateY(3px);box-shadow:0 0 0 2px #fff3c0,0 1px 0 #6d4a00}
+.home[hidden]{display:none}
+@media (max-width:420px){ #app .top .home{padding:0 10px 0 6px;font-size:13px} #app .top .home + .credits .chip{display:none} }
+@media (max-width:340px){ .home .lbl{display:none} }
+
+/* landscape: a smaller Elaine, more room for the machine */
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  #game .host{flex-basis:clamp(84px,11vw,140px)}
+  #game .host svg{max-height:36%}
+  #game .bubble{font-size:12px;padding:6px 8px;line-height:1.2}
+  #game .cab{grid-template-columns:minmax(0,1fr) clamp(140px,17vw,200px)}
+}
+@media (orientation:landscape) and (min-aspect-ratio:5/4) and (max-height:500px){
+  #game .host svg{max-height:30%}
+  #game .bubble{font-size:11px;padding:4px 6px}
+  .home{min-height:38px;font-size:14px}
+}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  #game .panel.bal{order:1}#game .panel.w{order:2}#game .panel.bet{order:3}#game .panel.lines-n{order:4}#game .btns{order:5}
+}
