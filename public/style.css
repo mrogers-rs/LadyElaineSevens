@@ -632,3 +632,14 @@ body.bounce .host svg{animation:hop .5s 3}
 .msoft{align-self:center;margin:4px 0 0;padding:8px 16px;border-radius:99px;font:800 14px Outfit,sans-serif;color:#fff;text-decoration:none;background:#ffffff14;box-shadow:inset 0 0 0 1.5px #ffffff55}
 .msoft:active{transform:scale(.96)}
 a.cta{display:grid;place-items:center;text-decoration:none;color:inherit}
+/* MikeroSoft Games return icon, bottom-left on every screen */
+.ms-home{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:20;display:block;width:52px;height:52px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.45))}
+.ms-home img{display:block;width:100%;height:100%}
+#lobby{padding-bottom:76px}
+/* leave room for it beside the Pays button */
+.btns{padding-left:58px}
+@media (orientation:landscape) and (min-aspect-ratio:5/4){
+  #game .btns{padding-left:0}
+  #game .host svg{margin-bottom:56px}
+}
+@media (max-height:500px){.ms-home{width:44px;height:44px;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
