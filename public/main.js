@@ -43,14 +43,14 @@ $('machList').onclick = e => {
 };
 function goGame(id) {
   Snd.audio();
-  $('lobby').hidden = true; $('game').hidden = false; $('homeBtn').hidden = false;
+  $('lobby').hidden = true; $('game').hidden = false;
   G.openMachine(id);
   if (G.S.credits < G.BETS[L.M[id].minBet]) setTimeout(() => G.say('broke'), 1500);
 }
 G.goGame = goGame;
 function goLobby() {
   if (G.isBusy()) return;
-  G.closeMachine(); $('game').hidden = true; $('lobby').hidden = false; $('homeBtn').hidden = true;
+  G.closeMachine(); $('game').hidden = true; $('lobby').hidden = false;
   renderLobby(); Snd.music.play('lounge'); G.updateTop();
 }
 G.goLobby = goLobby;
@@ -60,7 +60,7 @@ function welcome() {
   G.openModal(`<h2>Lady Elaine's 7s</h2>
     ${G.host("Well, hello, darling! I'm Lady Elaine. I own this joint. I bought it with yard-sale money.")}
     <p>Everything here runs on sevens. Line up 7s, find pig cookie jars for a jackpot, and every 7th spin is a Lucky Spin.</p>
-    <p class="muted">Seven machines, from Pipestone's Main Street to my jukebox. I fill the cookie jar with chips every morning. Run out and you can beg, but I'll put you to work. Play chips only: no real money, ever.</p>
+    <p class="muted">Eight machines, from Nanny's Only 7s to my jukebox. I fill the cookie jar with chips every morning. Run out and you can beg, but I'll put you to work. Play chips only: no real money, ever.</p>
     <button class="cta gold" id="go" type="button">Let's play</button>`, 'Welcome', true);
   $('go').onclick = () => { Snd.audio(); Snd.music.play('lounge'); G.S.welcomed = true; G.save(); G.askName(G.showAllowance); };
 }
@@ -68,6 +68,7 @@ function showMenu() {
   const S = G.S, inGame = G.screen === 'game';
   const totalSpins = Object.values(S.ms).reduce((a, x) => a + (x.spins || 0), 0);
   G.openModal(`<h2>Menu</h2>
+    ${inGame ? '<button class="cta gold" id="mLobby" type="button">&#9664; Back to the lobby</button>' : ''}
     <div class="menu2">
       <button class="cta ghost" id="mSound" type="button">Sound: ${S.sound ? 'on' : 'off'}</button>
       <button class="cta ghost" id="mMusic" type="button">Music: ${S.music ? 'on' : 'off'}</button>
@@ -88,7 +89,7 @@ function showMenu() {
   $('mSound').onclick = () => { S.sound = !S.sound; Snd.enabled = S.sound; G.save(); $('mSound').textContent = 'Sound: ' + (S.sound ? 'on' : 'off'); if (S.sound) { Snd.sfx.coin(); Snd.music.on = S.music; } };
   $('mMusic').onclick = () => { S.music = !S.music; Snd.music.on = S.music; G.save(); $('mMusic').textContent = 'Music: ' + (S.music ? 'on' : 'off'); };
   $('mVoice').onclick = () => { S.voice = !S.voice; G.save(); $('mVoice').textContent = "Elaine's voice: " + (S.voice ? 'on' : 'off'); if (S.voice) Snd.speak("Hello, darling. Now you can hear me nag."); else window.speechSynthesis && speechSynthesis.cancel(); };
-  if (inGame) $('mPays').onclick = G.showPays;
+  if (inGame) { $('mPays').onclick = G.showPays; $('mLobby').onclick = () => { G.closeModal(); goLobby(); }; }
   $('mJar').onclick = G.showAllowance; $('mChal').onclick = G.showChallenges; $('mTree').onclick = G.showTree; $('mSd').onclick = G.showShowdown; $('mRich').onclick = G.showRich; $('mName').onclick = () => G.askName(null, true); $('mBeg').onclick = G.chores;
   let armed = false;
   $('mReset').onclick = () => {
@@ -102,9 +103,8 @@ function showMenu() {
 
 
 // ---------- wiring ----------
-$('menuBtn').onclick = showMenu;
+$('homeBtn').onclick = showMenu;
 $('jarBtn').onclick = G.showAllowance;
-$('homeBtn').onclick = goLobby;
 $('begBtn').onclick = G.chores;
 $('modal').addEventListener('click', e => { if (e.target === $('modal') && !G.modalLocked) G.closeModal(); });
 document.addEventListener('keydown', e => {

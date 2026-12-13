@@ -556,7 +556,7 @@ body.bounce .host svg{animation:hop .5s 3}
 
 /* big, obvious "back to the main menu" button */
 .home{flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 14px 0 10px;border-radius:99px;font:400 15px Bungee,sans-serif;color:#3a0614;background:radial-gradient(circle at 50% 25%,#fff6c0,#f6c453 50%,#b07a12);box-shadow:0 0 0 2px #fff3c0,0 4px 0 #6d4a00,0 0 16px #f6c45388;text-shadow:0 1px 0 #fff8}
-.home .arr{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#3a0614;color:#ffe39a;font-size:12px;text-shadow:none}
+.home .arr{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#3a0614;color:#ffe39a;font-size:15px;line-height:1;text-shadow:none}
 .home:active{transform:translateY(3px);box-shadow:0 0 0 2px #fff3c0,0 1px 0 #6d4a00}
 .home[hidden]{display:none}
 @media (max-width:420px){ #app .top .home{padding:0 10px 0 6px;font-size:13px} #app .top .home + .credits .chip{display:none} }
