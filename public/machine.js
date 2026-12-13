@@ -327,6 +327,8 @@ async function spin() {
   if (m.parts && !bonus && (S.parts[betIdx()] || 0) >= m.parts.need) { S.parts[betIdx()] = 0; await startBonus('encore'); }
   if (bonus && bonus.left <= 0) await endBonus();
 
+  // Let the winning board and Elaine's line sink in before the next spin.
+  if (o.total > 0 || o.jackpot || o.putt) { G.refresh(); await G.sleep(G.reduce ? 300 : 1000); }
   busy = false;
   const minBet = G.BETS[G.betsFor(id).lo];
   if (!bonus && S.credits < minBet) { auto = false; G.say('broke'); }
