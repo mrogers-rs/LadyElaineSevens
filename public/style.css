@@ -577,3 +577,9 @@ body.bounce .host svg{animation:hop .5s 3}
 @media (orientation:landscape) and (min-aspect-ratio:5/4){
   #game .panel.bal{order:1}#game .panel.w{order:2}#game .panel.bet{order:3}#game .panel.lines-n{order:4}#game .btns{order:5}
 }
+/* Elaine's Simple 7s: old-school chrome and cream */
+.m-simple .reel{background:linear-gradient(180deg,#bdb2a0,#fffbef 18%,#fffbef 82%,#bdb2a0)}
+.m-simple .marquee{background:linear-gradient(180deg,#f4f4f8,#a8acb8 48%,#6a6e7a 52%,#d8dce4);box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 4px #8a1020,0 4px 12px #0008}
+.m-simple .marquee h2{color:#c8102e;text-shadow:0 1px 0 #fff,0 2px 0 #5a0010}
+.m-simple .reelbox{box-shadow:0 0 0 3px #e8e8ee,0 0 0 5px #8a1020,0 0 0 7px #c8ccd6,0 10px 24px #000a}
+.pays.c2 div{grid-template-columns:40px minmax(0,1fr) repeat(2,60px)}

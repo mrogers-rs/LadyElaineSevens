@@ -3,7 +3,8 @@
 (function (root) {
   'use strict';
 
-  const SEVENS = new Set(['r7', 'g7', 'b7']);
+  const SEVENS = new Set(['r7', 'g7', 'b7', 'w7', 'bl7']);
+  const BARS = ['bar1', 'bar2', 'bar3'];
   const NAMES = {
     b7: 'Diamond 7', g7: 'Gold 7', r7: 'Red 7', hat: "Elaine's hat", pig: 'Pig cookie jar',
     cherry: 'Cherry', mini: 'Chocolate mini', candy: 'Crunch bar', guitar: 'Metal guitar', burger: 'Double bacon burger',
@@ -14,6 +15,7 @@
     fries: 'Fries', rings: 'Onion rings', shake: 'Milkshake',
     record: 'Record', mic: 'Microphone', note: 'Music note', wrench: 'Jukebox part',
     pk7: 'Pink 7', e7: 'Green 7', p7: 'Purple 7', d77: 'Double 77', t777: 'Triple 777', super7: 'Super 7', rb7: 'Rainbow 7', jp7: 'Jackpot 7',
+    bar1: 'Single BAR', bar2: 'Double BAR', bar3: 'Triple BAR', w7: 'White 7', bl7: 'Blue 7', blank: 'Blank',
   };
 
   function rng(seed) { // mulberry32
@@ -31,7 +33,7 @@
     // Keep big symbols from sitting next to each other so near misses read clearly.
     for (let pass = 0; pass < 4; pass++) for (let i = 0; i < out.length; i++) {
       const a = out[i], b = out[(i + 1) % out.length];
-      if ((a === b && a !== 'mini') || (a === b && ['pig', 'jp7', 'rb7', 'golf', 'burger', 'wrench'].includes(a))) {
+      if ((a === b && a !== 'mini' && a !== 'blank') || (a === b && ['pig', 'jp7', 'rb7', 'golf', 'burger', 'wrench'].includes(a))) {
         const j = (i + 7) % out.length; [out[(i + 1) % out.length], out[j]] = [out[j], out[(i + 1) % out.length]];
       }
     }
@@ -94,9 +96,20 @@
     any7: { 3: 27 },
     feature: "Elaine's hat is wild on the middle reel. Pig cookie jars on all three reels open the Cookie Jar.",
   };
+  // 1b. Elaine's Simple 7s: an old-school 3x3 with 5 lines, bars, blanks and one-cherry pays. No wilds.
+  M.simple = {
+    id: 'simple', name: "Elaine's Simple 7s", lvl: 2, type: 'lines', reels: 3, rows: 3, minBet: 0, D: 5, wild: 'none',
+    lines: [[1, 1, 1], [0, 0, 0], [2, 2, 2], [0, 1, 2], [2, 1, 0]],
+    makeup: [0, 1, 2].map(r => ({ blank: 9, bar1: 6, bar2: 4, bar3: 3, cherry: r === 0 ? 4 : 3, w7: 2, bl7: 2, r7: 1, pig: 2 })),
+    seed: 1970,
+    pays: { r7: { 3: 300 }, bl7: { 3: 120 }, w7: { 3: 80 }, bar3: { 3: 50 }, bar2: { 3: 30 }, bar1: { 3: 12 }, cherry: { 1: 1, 2: 4, 3: 12 } },
+    any7: { 3: 25 },
+    mixes: [{ id: 'anybar', set: BARS, name: 'Any mix of BARs', icon: 'bar1', pays: { 3: 6 } }],
+    feature: "Old school, darling. No wilds, no nonsense. One cherry pays, BARs pay in any mix, and three pigs open the Cookie Jar.",
+  };
   // 2. Nanny's Only 7s: 4x3, 27 lines, nothing but sevens. Super 7 wild, rainbow 7s start 7s From the Sky.
   M.nanny = {
-    id: 'nanny', name: "Nanny's Only 7s", lvl: 3, type: 'lines', reels: 4, rows: 3, minBet: 0, D: 27, wild: 'super7', jpSym: 'jp7',
+    id: 'nanny', name: "Nanny's Only 7s", lvl: 1, type: 'lines', reels: 4, rows: 3, minBet: 0, D: 27, wild: 'super7', jpSym: 'jp7',
     lines: genLines(4, 3, 27),
     makeup: [0, 1, 2, 3].map(r => Object.assign({ pk7: 6, e7: 6, r7: 7, p7: 5, b7: 5, g7: 4, d77: 3, t777: 2 },
       on(r, [1, 2], { super7: 2 }), on(r, [0, 3], { jp7: 1 }), r === 1 ? { rb7: 1 } : r === 2 ? { rb7: 2 } : {})),
@@ -183,7 +196,7 @@
     parts: { sym: 'wrench', need: 7, spins: 7, mult: 7 },
     feature: 'Up to 256 ways. Every jukebox part you find is kept. Collect all 7 to fix the jukebox: 7 encore spins with every win x7.',
   };
-  const ORDER = ['classic', 'nanny', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox'];
+  const ORDER = ['nanny', 'classic', 'simple', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox'];
   ORDER.forEach(id => {
     const m = M[id];
     if (m.makeup) m.strips = m.makeup.map((mk, i) => buildStrip(mk, m.seed + i * 77));
@@ -193,9 +206,9 @@
   });
   // Tuned by tools/sim.js: line pays scale (machine returns about 98%), free-spin multiplier (free spins return 125%),
   // and the extra pig-rush chance that brings the Cookie Jar about every 40 spins.
-  const SCALES = { classic: 0.629, nanny: 0.71, pipestone: 0.82, junk: 0.789, easel: 0.735, metal: 2.117, diner: 0.652, jukebox: 1.105 };
-  const FREE_MULT = { classic: 2.593, nanny: 3.633, pipestone: 2.794, junk: 2.326, easel: 2.577, metal: 2.756, diner: 2.993, jukebox: 3.804 };
-  const JAR_BOOST = { classic: 0.0111, nanny: 0.0089, pipestone: 0.0097, junk: 0.0057, easel: 0.0093, metal: 0.0149, diner: 0.0034, jukebox: 0.0082 };
+  const SCALES = { classic: 0.629, simple: 0.563, nanny: 0.71, pipestone: 0.82, junk: 0.789, easel: 0.735, metal: 2.117, diner: 0.652, jukebox: 1.105 };
+  const FREE_MULT = { classic: 2.593, simple: 2.477, nanny: 3.633, pipestone: 2.794, junk: 2.326, easel: 2.577, metal: 2.756, diner: 2.993, jukebox: 3.804 };
+  const JAR_BOOST = { classic: 0.0111, simple: 0.0087, nanny: 0.0089, pipestone: 0.0097, junk: 0.0057, easel: 0.0093, metal: 0.0149, diner: 0.0034, jukebox: 0.0082 };
   for (const k in SCALES) { M[k].scale = SCALES[k]; M[k].freeMult = FREE_MULT[k]; M[k].jarBoost = JAR_BOOST[k]; }
 
   // ---------- evaluation ----------
@@ -212,11 +225,16 @@
     const L = m.lines.length;
     for (let li = 0; li < L; li++) {
       const rows = m.lines[li], first = grid[0][rows[0]];
-      if (!m.pays[first] && !SEVENS.has(first)) continue;
+      if (!m.pays[first] && !SEVENS.has(first) && !(m.mixes && m.mixes.some(x => x.set.includes(first)))) continue;
       let c = 1; while (c < rows.length) { const s = grid[c][rows[c]]; if (s === first || isWild(s)) c++; else break; }
       let best = null;
       const pt = m.pays[first];
-      if (pt) { for (let k = c; k >= 2; k--) if (pt[k]) { best = { sym: first, count: k, mult: pt[k] }; break; } }
+      if (pt) { for (let k = c; k >= 1; k--) if (pt[k]) { best = { sym: first, count: k, mult: pt[k] }; break; } }
+      if (m.mixes) for (const mx of m.mixes) {
+        if (!mx.set.includes(first)) continue;
+        let k = 1; while (k < rows.length && (mx.set.includes(grid[k][rows[k]]) || isWild(grid[k][rows[k]]))) k++;
+        for (let j = k; j >= 2; j--) if (mx.pays[j]) { if (!best || mx.pays[j] > best.mult) best = { sym: mx.id, count: j, mult: mx.pays[j] }; break; }
+      }
       if (m.any7 && SEVENS.has(first)) {
         let k = 1; while (k < rows.length) { const s = grid[k][rows[k]]; if (SEVENS.has(s) || isWild(s)) k++; else break; }
         for (let j = k; j >= 3; j--) if (m.any7[j]) { if (!best || m.any7[j] > best.mult) best = { sym: 'any7', count: j, mult: m.any7[j] }; break; }

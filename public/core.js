@@ -18,6 +18,7 @@ G.BET_LEVEL = [1, 1, 3, 7, 27];
 G.ALLOWANCE = [7777, 8777, 9777, 11777, 14777, 17777, 77777];
 G.THEMES = {
   classic:   { a: '#ff3d8b', b: '#7a0d34', bg: '#2a0610', music: 'lounge' },
+  simple:    { a: '#e8e8ee', b: '#8a1020', bg: '#120a14', music: 'lounge' },
   nanny:     { a: '#c58bff', b: '#3a1060', bg: '#1a0a2a', music: 'lounge' },
   pipestone: { a: '#e0674a', b: '#5a1a0e', bg: '#16243a', music: 'winter' },
   junk:      { a: '#e9b52a', b: '#6b4a1a', bg: '#2a1a0a', music: 'lounge' },
@@ -45,6 +46,7 @@ G.LINES = {
   level: ["Level up! I'm adding you to the family tree.", "Look at you climbing. Like me on a junk-store ladder."],
   auto: ["Auto spin? Fine, I'll do the work. As usual."],
   classic: ["Lucky Lady Classic. Chrome, cherries and me.", "The original. Like me."],
+  simple: ["Elaine's Simple 7s. Like the machines in the old days. No wilds, no nonsense.", "Bars, cherries and sevens. That's all a lady needs.", "One cherry pays. I'm generous like that."],
   nanny: ["Nanny's Only 7s. No cherries, no nonsense.", "Sevens, sevens, sevens. Just how Nanny likes it.", "Two rainbow 7s and it starts raining sevens."],
   sophie: ["Sophie! Get off the machine! ...Oh. Good girl.", "Who let the beagle in? Look what she did!", "Sophie's jumping on the reels again. Treats for her!", "That beagle has a nose for jackpots."],
   pipestone: ["Pipestone! I can smell the hotdish from here.", "Bundle up. Main Street gets a blizzard every winter.", "Home sweet home. Watch out for the water tower, it's lucky."],
@@ -54,7 +56,7 @@ G.LINES = {
   diner: ["Double bacon, fries, onion rings. And a shake. I'm hungry.", "Don't judge my appetite. Judge your spins.", "Bottomless Appetite, darling. That's me."],
   jukebox: ["I fixed this jukebox myself. Hours and hours.", "Find the parts and I'll make it sing.", "Play something loud, darling."],
 };
-const SPOKEN = new Set(['greet', 'big', 'mega', 'seven', 'pigs', 'broke', 'level', 'classic', 'nanny', 'sophie', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox']);
+const SPOKEN = new Set(['greet', 'big', 'mega', 'seven', 'pigs', 'broke', 'level', 'classic', 'simple', 'nanny', 'sophie', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox']);
 let lastLine = '';
 G.say = (kind, text, el) => {
   const t = text || (() => { let l, a = G.LINES[kind] || G.LINES.greet; do { l = pick(a); } while (l === lastLine && a.length > 1); return l; })();
@@ -69,7 +71,7 @@ const KEY = 'le7s.v1';
 const msFresh = () => ({ bet: 1, spins: 0, stops: null });
 const fresh = () => ({
   credits: 0, xp: 0, level: 1, pools: [0, 0, 0, 0], streak: 0, lastClaim: null, begs: 0, begDay: null, choresDone: [],
-  sound: true, music: true, voice: false, welcomed: false, biggest: 0, jackpots: 0, last: 'classic',
+  sound: true, music: true, voice: false, welcomed: false, biggest: 0, jackpots: 0, last: 'nanny',
   ms: {}, parts: {}, sophieMs: 0, sophieAt: 300000, candyTs: Date.now(), challenges: null, tree: [], showdown: null, unlockAll: true, version: 2,
 });
 let S = fresh();

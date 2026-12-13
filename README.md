@@ -6,14 +6,15 @@ Live at **https://ladyelainesevens.pages.dev/**. The concept art and game design
 
 Play chips only: no real money, no purchases, no cash value.
 
-## The eight machines
+## The nine machines
 
 Every machine has at most 4 reels.
 
 | Machine | Unlocks | Layout | Special |
 |---|---|---|---|
+| Nanny's Only 7s | level 1 | 4x3, 27 lines | Nothing but 7s. **Super 7** is wild. Rainbow 7s on reels 2 and 3 start **7s From the Sky**: 7s fall fast, tap them for free spins |
 | Lucky Lady Classic | level 1 | 3x3, 7 lines | Hat wild on the middle reel |
-| Nanny's Only 7s | level 3 | 4x3, 27 lines | Nothing but 7s. **Super 7** is wild. Rainbow 7s on reels 2 and 3 start **7s From the Sky**: 7s fall fast, tap them for free spins |
+| Elaine's Simple 7s | level 2 | 3x3, 5 lines | Old school: BARs, red, white and blue 7s, blanks, no wilds; one cherry pays, BARs and 7s pay in any mix |
 | Pipestone Main Street | level 7 | 4x3, 27 lines | Blizzards melt snowed cells into matches; glow golf balls on reels 1 to 3 start **Glow Putt** (7 holes of blacklight mini golf) |
 | Junk Store Jackpot | level 17 | 4x4, 77 lines | Price tags multiply a win from x2 to x77 |
 | Elaine's Easel | level 27 | 4x3, 27 lines | Elaine paints 2 to 4 wild hats onto the reels |

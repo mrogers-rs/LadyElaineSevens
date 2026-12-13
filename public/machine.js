@@ -125,6 +125,7 @@ function hud() {
     const n = G.S.parts[bi] || 0;
     html = `<div class="parts" aria-label="${n} of 7 jukebox parts">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}">${G.use('wrench')}</i>`).join('')}<span>Parts at ${G.short(G.BETS[bi])}</span></div>`;
   } else if (m.free) html = `<div class="tip">3 burgers serve Bottomless Appetite free spins</div>`;
+  else if (m.id === 'simple') html = `<div class="tip">One cherry pays · BARs pay in any mix · no wilds</div>`;
   else if (m.golf) html = `<div class="tip">3 glow golf balls start Glow Putt · Blizzards melt into matches</div>`;
   else if (m.tags) html = `<div class="tip">Price tags multiply wins up to x77</div>`;
   else if (m.paint) html = `<div class="tip">Elaine paints wild hats on the reels</div>`;
@@ -480,16 +481,17 @@ G.showPays = () => {
   const bet = betAmt(), unit = bet * m.scale / m.D;
   const val = mult => G.short(Math.round(mult * unit));
   const keys = Object.keys(m.pays);
-  const counts = m.type === 'cluster' ? [4, 6, 8, 12] : m.reels === 3 ? [3] : [3, 4];
+  const counts = m.type === 'cluster' ? [4, 6, 8, 12] : m.reels === 3 ? [1, 2, 3].filter(c => c === 3 || Object.values(m.pays).some(t => t[c])) : [3, 4];
   const head = `<div class="ph"><span></span><span>Symbol</span>${counts.map(c => `<b>${m.type === 'cluster' ? c + (c === 12 ? '+' : '') : c + 'x'}</b>`).join('')}</div>`;
   const rows = keys.map(k => `<div><span class="sy">${G.use(k)}</span><span>${L.NAMES[k]}</span>${counts.map(c => `<b>${m.pays[k][c] ? val(m.pays[k][c]) : '-'}</b>`).join('')}</div>`).join('');
+  const mixes = (m.mixes || []).map(mx => `<div><span class="sy">${G.use(mx.icon)}</span><span>${mx.name}</span>${counts.map(c => `<b>${mx.pays[c] ? val(mx.pays[c]) : '-'}</b>`).join('')}</div>`).join('');
   const any = m.any7 ? `<div><span class="sy">${G.use('r7')}</span><span>Any mix of 7s</span>${counts.map(c => `<b>${m.any7[c] ? val(m.any7[c]) : '-'}</b>`).join('')}</div>` : '';
-  const wild = L.NAMES[m.wild] + (m.wild === 'hat' ? 's are' : ' is'), jp = L.NAMES[m.jpSym].toLowerCase();
-  const how = m.type === 'cluster' ? `Clusters of 4 or more touching symbols pay. ${wild} wild. Winners smash and the multiplier climbs with every encore. Three ${jp}s anywhere open the Cookie Jar.`
-    : m.type === 'ways' ? `Wins pay left to right on any row of adjacent reels: up to 256 ways. ${wild} wild. A ${jp} on reels 1 and 4 opens the Cookie Jar.`
-      : `${m.lines.length} lines pay left to right. ${wild} wild. A ${jp} on every reel that carries them opens the Cookie Jar.`;
+  const wild = m.wild === 'none' ? 'No wilds, just like the old days.' : L.NAMES[m.wild] + (m.wild === 'hat' ? 's are wild.' : ' is wild.'), jp = L.NAMES[m.jpSym].toLowerCase();
+  const how = m.type === 'cluster' ? `Clusters of 4 or more touching symbols pay. ${wild} Winners smash and the multiplier climbs with every encore. Three ${jp}s anywhere open the Cookie Jar.`
+    : m.type === 'ways' ? `Wins pay left to right on any row of adjacent reels: up to 256 ways. ${wild} A ${jp} on reels 1 and 4 opens the Cookie Jar.`
+      : `${m.lines.length} lines pay left to right. ${wild} A ${jp} on every reel that carries them opens the Cookie Jar.`;
   G.openModal(`<h2>${G.esc(m.name)}</h2><p class="muted">Pays in chips at your bet of ${fmt(bet)}.</p>
-    <div class="pays c${counts.length}">${head}${rows}${any}</div>
+    <div class="pays c${counts.length}">${head}${rows}${any}${mixes}</div>
     <p>${G.esc(m.feature)}</p><p class="muted">${how} Every 7th spin is a Lucky Spin: the machine draws twice and keeps the better result. Every Cookie Jar jackpot starts a mini-game and earns free spins, which pay out at 125%. Every 5 minutes or so Sophie the beagle jumps on the reels.</p>
     <button class="cta ghost" id="mClose" type="button">Close</button>`, 'Pay table');
   $('mClose').onclick = G.closeModal;
