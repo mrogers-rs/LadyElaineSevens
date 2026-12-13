@@ -45,8 +45,8 @@ G.runChore = (id, nag = false) => {
   RUN[id](pay, id);
 };
 
-// ---------- the 10-minute nag: Elaine makes you take a chore break ----------
-const NAG_MS = 10 * 60000;
+// ---------- the 5-minute nag: Elaine makes you take a chore break ----------
+const NAG_MS = G.NAG_MS = 5 * 60000;
 // Play time counts while you're at a machine and active (a spin or a tap in the last 90 seconds),
 // including Cookie Jars, mini-games and bonuses, but not while doing a chore. It measures real elapsed
 // time, because phones slow timers down (more so inside the MikeroSoft launcher's frame).
@@ -63,9 +63,9 @@ G.nagDue = () => (G.S.playMs || 0) >= NAG_MS;
 G.sophieDue = () => (G.S.sophieMs || 0) >= (G.S.sophieAt || 300000);
 G.sophieDone = () => { G.S.sophieMs = 0; G.S.sophieAt = Math.round((4 + Math.random() * 2) * 60000); };
 const NAG = [
-  "Ten minutes on my machines without a break? Uff da. Your eyes are going square. Chore time.",
+  "Five minutes on my machines without a break? Uff da. Your eyes are going square. Chore time.",
   "You've been sitting here so long the stool's got your shape. Up! I've got a job for you.",
-  "Ten minutes, darling. In my day we went outside. Do this chore and I'll let you back on.",
+  "Five minutes, darling. In my day we went outside. Do this chore and I'll let you back on.",
   "That's enough spinning for one sitting. Even I take breaks, and I went to a metal concert last month.",
   "Hands off the button. You've been at it too long. I need help around here.",
   "Are you still here? The cookie jar's empty, the dishes are dirty and you're spinning. Chore. Now.",

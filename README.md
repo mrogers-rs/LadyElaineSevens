@@ -62,7 +62,7 @@ Every machine is tuned to about 98% return, counting the jackpots, mini-games, f
   - wake Nanny up (tap the nudge buttons faster than she dozes off; she says "I'm awake.").
 
   The pay drops with each beg.
-- **The 10-minute nag**: after every 10 minutes of active play, Elaine stops the reels, scolds you for playing too long and hands you a random chore. No spins until it's done; it pays chips and resets the clock.
+- **The 5-minute nag**: after every 5 minutes of active play, Elaine stops the reels, scolds you for playing too long and hands you a random chore. No spins until it's done; it pays chips and resets the clock.
 - **Name and global leaderboard**: new players enter a name before they play. The **Richest Players** board (lobby and Menu) shows the top 10 chip balances worldwide, plus your own rank.
 - Music per machine, sound effects, and an optional spoken Elaine voice (Menu).
 - Portrait and landscape layouts. In landscape, Elaine stands beside the cabinet and the controls move to the right of the reels.
