@@ -47,6 +47,7 @@ Every machine is tuned to about 96% return.
 
   The pay drops with each beg.
 - **The 10-minute nag**: after every 10 minutes of active play, Elaine stops the reels, scolds you for playing too long and hands you a random chore. No spins until it's done; it pays chips and resets the clock.
+- **Name and global leaderboard**: new players enter a name before they play. The **Richest Players** board (lobby and Menu) shows the top 10 chip balances worldwide, plus your own rank.
 - Music per machine, sound effects, and an optional spoken Elaine voice (Menu).
 
 ## Temporary test setup
@@ -77,7 +78,10 @@ public/            Everything Cloudflare Pages serves (output directory)
   main.js          Lobby, menus, test menu, start-up
   concept/         The concept document
 tools/sim.js       Payout simulator
+functions/api/leaderboard.js  Leaderboard API (Cloudflare Pages Function, D1 database bound as DB)
 ```
+
+The leaderboard uses the D1 database `ladyelainesevens-scores` (table `players`: id, name, credits, level, updated), bound to the Pages project as `DB` in its settings.
 
 No build step. Open `public/index.html` in a browser to play locally.
 

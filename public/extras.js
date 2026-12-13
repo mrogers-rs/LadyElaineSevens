@@ -182,3 +182,64 @@ G.showShowdown = () => {
   $('mClose').onclick = G.closeModal;
 };
 })();
+
+// ---------- player name & the global "richest players" leaderboard ----------
+(() => {
+const G = window.G, Snd = window.Snd, $ = G.$, fmt = G.fmt;
+const API = 'api/leaderboard';
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : 'p-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12));
+G.lb = null; let lastSync = 0, lastSent = -1, inflight = false;
+const payload = () => { const S = G.S; if (!S.pid) S.pid = uid(); return { id: S.pid, name: S.name, credits: Math.floor(S.credits), level: S.level }; };
+G.lbSync = async (force) => {
+  const S = G.S; if (!S.name || inflight) return G.lb;
+  if (!force && (Date.now() - lastSync < 30000 || Math.floor(S.credits) === lastSent)) return G.lb;
+  inflight = true; lastSync = Date.now();
+  try {
+    const body = payload(); lastSent = body.credits;
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    if (r.ok) { G.lb = await r.json(); G.renderDaily && G.screen === 'lobby' && !G.modalOpen && G.renderDaily(); }
+  } catch (e) { }
+  inflight = false; return G.lb;
+};
+const save0 = G.save; G.save = () => { save0(); G.lbSync(); };
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && G.S.name && navigator.sendBeacon) { try { navigator.sendBeacon(API, new Blob([JSON.stringify(payload())], { type: 'application/json' })); } catch (e) { } }
+});
+
+G.askName = (then, change) => {
+  G.openModal(`<h2>${change ? 'New name?' : 'Who are you?'}</h2>
+    ${G.host(change ? 'Changing your name? What, are you in witness protection? Fine.' : "Before you touch my machines, what do I call you, darling? It goes on the big board with the richest players.")}
+    <form id="nameForm" class="nameform" autocomplete="off"><input id="nameIn" maxlength="16" placeholder="Your name" value="${G.esc(G.S.name || '')}" aria-label="Your name" enterkeyhint="done">
+    <p class="muted" id="nameMsg">Up to 16 letters. Everyone on the leaderboard can see it.</p>
+    <button class="cta gold" type="submit">${change ? 'Save' : "That's me"}</button></form>
+    ${change ? '<button class="cta ghost" id="mClose" type="button">Never mind</button>' : ''}`, 'Enter your name', !change);
+  if (change) $('mClose').onclick = G.closeModal;
+  setTimeout(() => $('nameIn') && $('nameIn').focus(), 80);
+  $('nameForm').onsubmit = e => {
+    e.preventDefault();
+    const n = $('nameIn').value.replace(/[<>\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+    if (!n) { $('nameMsg').textContent = "A name, darling. Even 'Sweetie' will do."; Snd.sfx.wrong(); return; }
+    G.S.name = n; if (!G.S.pid) G.S.pid = uid(); G.save(); G.lbSync(true); Snd.sfx.right();
+    G.closeModal(); G.say('greet', `${n}! What a lovely name. I'll put it in the family tree. Maybe.`);
+    then && then();
+  };
+};
+
+G.showRich = async () => {
+  const draw = (lb, note) => {
+    const rows = lb ? lb.top : [];
+    const meIn = rows.some(r => r.me);
+    G.openModal(`<h2>Richest Players</h2>${G.host(G.S.name ? `The ten fattest wallets in my casino, ${G.esc(G.S.name)}. Chips only, of course.` : 'The ten fattest wallets in my casino.')}
+      ${note ? `<p class="muted">${note}</p>` : `<ol class="lb">${rows.map((r, i) => `<li class="${r.me ? 'me' : ''}"><span>${i + 1}</span><b>${G.esc(r.name)} <small>Lv ${r.level}</small></b><i>${fmt(r.credits)}</i></li>`).join('') || '<li><span></span><b>Nobody yet. Be the first!</b><i></i></li>'}
+      ${lb && lb.me && !meIn ? `<li class="me"><span>${lb.me.rank}</span><b>${G.esc(G.S.name)}</b><i>${fmt(lb.me.credits)}</i></li>` : ''}</ol>`}
+      <p class="muted">Ranked by chips in hand. Updates while you play.</p>
+      <button class="cta ghost" id="rName" type="button">Change my name</button>
+      <button class="cta ghost" id="mClose" type="button">Close</button>`, 'Richest players');
+    $('mClose').onclick = G.closeModal; $('rName').onclick = () => G.askName(() => G.showRich(), true);
+  };
+  draw(G.lb, G.lb ? '' : 'Checking the big board…');
+  const lb = await G.lbSync(true) || await fetch(API + '?id=' + encodeURIComponent(G.S.pid || '')).then(r => r.ok ? r.json() : null).catch(() => null);
+  if ($('rName')) draw(lb, lb ? '' : "Can't reach the big board right now. Try again in a bit.");
+};
+G.richRank = () => G.lb && G.lb.me ? G.lb.me.rank : 0;
+})();

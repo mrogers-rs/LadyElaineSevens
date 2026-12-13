@@ -23,8 +23,9 @@ G.renderDaily = () => {
     <button type="button" id="candyBtn" class="${c.n ? 'ready' : ''}">${G.use('candy')}<b>Candy dish</b><small>${c.n ? `${c.n} waiting` : `${Math.ceil(c.next / 60000)} min`}</small></button>
     <button type="button" id="chalBtn" class="${done < 3 ? '' : 'ok'}">${G.use('ticket')}<b>Challenges</b><small>${done}/3 today</small></button>
     <button type="button" id="sdBtn">${G.use('guitar')}<b>Showdown</b><small>${place ? '#' + place + ' this week' : 'Not ranked'}</small></button>
-    <button type="button" id="treeBtn">${G.use('note')}<b>Family tree</b><small>${tree}/49 found</small></button>`;
-  $('candyBtn').onclick = G.claimCandy; $('chalBtn').onclick = G.showChallenges; $('sdBtn').onclick = G.showShowdown; $('treeBtn').onclick = G.showTree;
+    <button type="button" id="treeBtn">${G.use('note')}<b>Family tree</b><small>${tree}/49 found</small></button>
+    <button type="button" id="richBtn" class="rich">${G.use('b7')}<b>Richest players</b><small>${G.richRank() ? 'You are #' + G.richRank() + ' worldwide' : 'Top 10 worldwide'}</small></button>`;
+  $('candyBtn').onclick = G.claimCandy; $('chalBtn').onclick = G.showChallenges; $('sdBtn').onclick = G.showShowdown; $('treeBtn').onclick = G.showTree; $('richBtn').onclick = G.showRich;
 };
 function renderLobby() {
   G.renderDaily();
@@ -61,7 +62,7 @@ function welcome() {
     <p>Everything here runs on sevens. Line up 7s, find pig cookie jars for a jackpot, and every 7th spin is a Lucky Spin.</p>
     <p class="muted">Seven machines, from Pipestone's Main Street to my jukebox. I fill the cookie jar with chips every morning. Run out and you can beg, but I'll put you to work. Play chips only: no real money, ever.</p>
     <button class="cta gold" id="go" type="button">Let's play</button>`, 'Welcome', true);
-  $('go').onclick = () => { Snd.audio(); Snd.music.play('lounge'); G.S.welcomed = true; G.save(); G.closeModal(); G.showAllowance(); };
+  $('go').onclick = () => { Snd.audio(); Snd.music.play('lounge'); G.S.welcomed = true; G.save(); G.askName(G.showAllowance); };
 }
 function showMenu() {
   const S = G.S, inGame = G.screen === 'game';
@@ -76,6 +77,8 @@ function showMenu() {
       <button class="cta ghost" id="mChal" type="button">Daily challenges</button>
       <button class="cta ghost" id="mTree" type="button">Family tree</button>
       <button class="cta ghost" id="mSd" type="button">Sevens Showdown</button>
+      <button class="cta ghost" id="mRich" type="button">Richest players</button>
+      <button class="cta ghost" id="mName" type="button">Name: ${esc(S.name || 'none')}</button>
       <button class="cta ghost" id="mBeg" type="button">Elaine's chores</button>
       <button class="cta ghost dev" id="mDev" type="button">Test menu (temporary)</button>
     </div>
@@ -87,12 +90,12 @@ function showMenu() {
   $('mMusic').onclick = () => { S.music = !S.music; Snd.music.on = S.music; G.save(); $('mMusic').textContent = 'Music: ' + (S.music ? 'on' : 'off'); };
   $('mVoice').onclick = () => { S.voice = !S.voice; G.save(); $('mVoice').textContent = "Elaine's voice: " + (S.voice ? 'on' : 'off'); if (S.voice) Snd.speak("Hello, darling. Now you can hear me nag."); else window.speechSynthesis && speechSynthesis.cancel(); };
   if (inGame) $('mPays').onclick = G.showPays;
-  $('mJar').onclick = G.showAllowance; $('mChal').onclick = G.showChallenges; $('mTree').onclick = G.showTree; $('mSd').onclick = G.showShowdown; $('mBeg').onclick = G.chores;
+  $('mJar').onclick = G.showAllowance; $('mChal').onclick = G.showChallenges; $('mTree').onclick = G.showTree; $('mSd').onclick = G.showShowdown; $('mRich').onclick = G.showRich; $('mName').onclick = () => G.askName(null, true); $('mBeg').onclick = G.chores;
   $('mDev').onclick = () => devMenu();
   let armed = false;
   $('mReset').onclick = () => {
     if (!armed) { armed = true; $('mReset').textContent = 'Tap again to erase all progress'; return; }
-    const keep = { sound: S.sound, music: S.music };
+    const keep = { sound: S.sound, music: S.music, name: S.name, pid: S.pid };
     G.S = Object.assign(G.fresh(), keep); L.ORDER.forEach(id => { G.S.ms[id] = G.msFresh(); }); G.save(); G.resetShown(0);
     G.closeModal(); if (G.screen === 'game') goLobby(); else renderLobby(); G.updateTop(); welcome();
   };
@@ -212,5 +215,7 @@ addEventListener('pointerdown', kick);
 G.sizeFx(); renderLobby(); G.updateTop(); G.weekShowdown();
 const hour = new Date().getHours();
 G.say('greet', hour < 11 ? 'Good morning, darling. Coffee, cookie, spin.' : hour < 17 ? 'Afternoon, darling. Perfect time for a yard sale. Or a spin.' : 'Evening, darling. One more spin before bed. Or seven.');
-if (!G.S.welcomed) welcome(); else if (G.allowanceInfo()) G.showAllowance();
+if (!G.S.welcomed) welcome();
+else if (!G.S.name) G.askName(() => { if (G.allowanceInfo()) G.showAllowance(); });
+else { if (G.allowanceInfo()) G.showAllowance(); G.lbSync(true); }
 })();
