@@ -650,3 +650,7 @@ a.cta{display:grid;place-items:center;text-decoration:none;color:inherit}
 .top .trophy{display:grid;place-items:center;padding:0;background:#ffffff12;border:1px solid var(--line)}
 .top .trophy svg{width:28px;height:28px}
 @media (max-width:380px){.top .trophy{width:40px}.lvl{flex-basis:56px}}
+/* With the trophy button, the jar's countdown text no longer fits on phones: show just the pig there */
+@media (max-width:560px){ .jar span{display:none} .jar{padding:0 6px} }
+.credits{min-width:92px}
+@media (max-width:560px){ #app .top .home + .credits .chip{display:none} }
