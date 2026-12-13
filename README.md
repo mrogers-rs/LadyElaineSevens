@@ -50,17 +50,9 @@ Every machine is tuned to about 96% return.
 - **Name and global leaderboard**: new players enter a name before they play. The **Richest Players** board (lobby and Menu) shows the top 10 chip balances worldwide, plus your own rank.
 - Music per machine, sound effects, and an optional spoken Elaine voice (Menu).
 
-## Temporary test setup
+## Unlocks
 
-- All machines and bets are unlocked (`unlockAll: true` in the saved state, set in `public/core.js`).
-- **Test menu** (lobby button, or Menu > Test menu): pick a machine, then trigger things on it:
-  - any Cookie Jar tier, through a forced spin;
-  - any machine feature;
-  - big, mega and Seventastic wins;
-  - a direct run of any mini-game or chore;
-  - chips, going broke, allowance, candy, challenges, relatives, levels and showdown results.
-
-To remove it later, delete `devMenu` and the `devBtn` button, and set `unlockAll` to false in `fresh()`.
+All machines and bets are currently unlocked (`unlockAll: true` in `fresh()` in `public/core.js`). Set it to false to make machines unlock by level again.
 
 ## Layout
 
@@ -75,7 +67,7 @@ public/            Everything Cloudflare Pages serves (output directory)
   machine.js       The reel engine: spins, features, free spins, encores, pay tables
   minigames.js     Yard Sale, Junk Store, Fix the Jukebox, Glow Putt
   chores.js        The seven begging chores
-  main.js          Lobby, menus, test menu, start-up
+  main.js          Lobby, menus, start-up
   concept/         The concept document
 tools/sim.js       Payout simulator
 functions/api/leaderboard.js  Leaderboard API (Cloudflare Pages Function, D1 database bound as DB)

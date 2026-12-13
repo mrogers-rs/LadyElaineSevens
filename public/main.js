@@ -80,7 +80,6 @@ function showMenu() {
       <button class="cta ghost" id="mRich" type="button">Richest players</button>
       <button class="cta ghost" id="mName" type="button">Name: ${esc(S.name || 'none')}</button>
       <button class="cta ghost" id="mBeg" type="button">Elaine's chores</button>
-      <button class="cta ghost dev" id="mDev" type="button">Test menu (temporary)</button>
     </div>
     <p class="muted">Spins: ${fmt(totalSpins)} · Jackpots: ${fmt(S.jackpots)} · Biggest win: ${fmt(S.biggest)}</p>
     <button class="cta ghost" id="mReset" type="button">Start over</button>
@@ -91,7 +90,6 @@ function showMenu() {
   $('mVoice').onclick = () => { S.voice = !S.voice; G.save(); $('mVoice').textContent = "Elaine's voice: " + (S.voice ? 'on' : 'off'); if (S.voice) Snd.speak("Hello, darling. Now you can hear me nag."); else window.speechSynthesis && speechSynthesis.cancel(); };
   if (inGame) $('mPays').onclick = G.showPays;
   $('mJar').onclick = G.showAllowance; $('mChal').onclick = G.showChallenges; $('mTree').onclick = G.showTree; $('mSd').onclick = G.showShowdown; $('mRich').onclick = G.showRich; $('mName').onclick = () => G.askName(null, true); $('mBeg').onclick = G.chores;
-  $('mDev').onclick = () => devMenu();
   let armed = false;
   $('mReset').onclick = () => {
     if (!armed) { armed = true; $('mReset').textContent = 'Tap again to erase all progress'; return; }
@@ -102,98 +100,12 @@ function showMenu() {
   $('mClose').onclick = G.closeModal;
 }
 
-// ---------- TEMPORARY test menu: trigger every feature and mini-game on every machine ----------
-let devM = 'classic';
-const FEATURES = {
-  classic: [],
-  pipestone: [['Blizzard', o => o.feature && o.feature.type === 'blizzard'], ['Glow Putt (3 golf balls)', o => o.putt]],
-  junk: [['Price tag', o => o.feature && o.feature.type === 'tag'], ['Price tag x17 or more', o => o.feature && o.feature.type === 'tag' && o.feature.tag >= 17]],
-  easel: [['Paint wilds', o => o.feature && o.feature.type === 'paint']],
-  metal: [['Cascades (3 or more encores)', o => o.cascades >= 3]],
-  diner: [['Bottomless Appetite free spins', o => o.freeTrigger]],
-  jukebox: [['Find a jukebox part', o => o.parts > 0], ['Encore (set parts to 6, then find one)', o => o.parts > 0, 'parts6']],
-};
-const pigs = o => o.jackpot && !o.freeTrigger && !o.putt;
-function devMenu() {
-  const m = L.M[devM];
-  const tierBtns = L.JACKPOTS.map((j, i) => `<button type="button" data-a="jp" data-t="${i}">${j.name}${j.game ? ` <small>${{ yard: 'Yard Sale', junk: 'Junk Store', jukebox: 'Fix the Jukebox' }[j.game]}</small>` : ''}</button>`).join('');
-  const feat = FEATURES[devM].map(([n], i) => `<button type="button" data-a="feat" data-i="${i}">${n}</button>`).join('');
-  G.openModal(`<h2>Test menu</h2><p class="muted">Temporary, for testing. All machines and bets are unlocked. Pick a machine, then a trigger: the next spin is forced to land it.</p>
-    <div class="devm" id="devM">${L.ORDER.map(id => `<button type="button" data-m="${id}" class="${id === devM ? 'on' : ''}">${G.use(SIGN[id][0])}<small>${esc(L.M[id].name)}</small></button>`).join('')}</div>
-    <h3 class="devh">${esc(m.name)}: Cookie Jar via spin</h3><div class="devg" id="devA">${tierBtns}</div>
-    <h3 class="devh">${esc(m.name)}: features</h3><div class="devg" id="devF">${feat}
-      <button type="button" data-a="win" data-x="7">Big win (7x+)</button><button type="button" data-a="win" data-x="17">Mega win (17x+)</button><button type="button" data-a="win" data-x="77">Seventastic (77x+)</button>
-      ${m.reels === 3 ? '<button type="button" data-a="near">Near miss</button>' : ''}<button type="button" data-a="lucky">Make next spin Lucky</button></div>
-    <h3 class="devh">Mini-games, direct</h3><div class="devg" id="devD">
-      <button type="button" data-g="cookie">Cookie Jar</button><button type="button" data-g="yard">Yard Sale</button><button type="button" data-g="junk">Junk Store</button>
-      <button type="button" data-g="jukebox">Fix the Jukebox</button><button type="button" data-g="putt">Glow Putt</button><button type="button" data-g="free">Free spins (Diner)</button></div>
-    <h3 class="devh">Chores</h3><div class="devg" id="devC">${G.CHORES.map(c => `<button type="button" data-c="${c.id}">${esc(c.name)}</button>`).join('')}</div>
-    <h3 class="devh">Daily stuff</h3><div class="devg" id="devX">
-      <button type="button" data-x="chips">+1,000,000 chips</button><button type="button" data-x="broke">Go broke</button>
-      <button type="button" data-x="allow">Allowance ready</button><button type="button" data-x="day7">Allowance day 7</button>
-      <button type="button" data-x="candy">Fill candy dish</button><button type="button" data-x="chal">Finish challenges</button>
-      <button type="button" data-x="tree">Find a relative</button><button type="button" data-x="level">+1 level</button>
-      <button type="button" data-x="chores">Reset chores</button><button type="button" data-x="nag">10-minute nag now</button><button type="button" data-x="sd">Showdown results</button></div>
-    <button class="cta" id="mClose" type="button">Close</button>`, 'Test menu');
-  $('mClose').onclick = G.closeModal;
-  $('devM').onclick = e => { const b = e.target.closest('button'); if (b) { devM = b.dataset.m; devMenu(); } };
-  const onMachine = async fn => {
-    G.closeModal();
-    if (G.screen !== 'game' || G.curMachine() !== devM) { goLobby(); goGame(devM); await G.sleep(500); }
-    if (G.isBusy()) { G.toast('Wait for the reels to stop'); return; }
-    G.stopAuto();
-    if (G.S.credits < G.betAmt()) { G.S.credits += G.betAmt() * 10; G.updateTop(); }
-    fn();
-  };
-  const forceSpin = pred => onMachine(() => { G.force = { pred }; G.spin(); });
-  $('devA').onclick = e => { const b = e.target.closest('button'); if (!b) return; G.forceTier = +b.dataset.t; forceSpin(pigs); };
-  $('devF').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const a = b.dataset.a;
-    if (a === 'feat') { const f = FEATURES[devM][+b.dataset.i]; onMachine(() => { if (f[2] === 'parts6') { G.S.parts[G.BETS.indexOf(G.betAmt())] = 6; G.refresh(); } G.force = { pred: f[1] }; G.spin(); }); }
-    if (a === 'win') { const x = +b.dataset.x; forceSpin(o => !o.jackpot && !o.putt && !o.freeTrigger && o.total >= x * G.betAmt()); }
-    if (a === 'near') forceSpin(o => o.near && o.total === 0);
-    if (a === 'lucky') onMachine(() => { const ms = G.S.ms[devM]; ms.spins = ms.spins - (ms.spins % 7) + 6; G.refresh(); G.toast('Next spin is Lucky'); });
-  };
-  $('devD').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const g = b.dataset.g;
-    if (g === 'free') { devM = 'diner'; forceSpin(o => o.freeTrigger); return; }
-    onMachine(async () => {
-      const bet = G.betAmt();
-      if (g === 'cookie') { await G.cookieJar(bet); G.refresh(); return; }
-      const value = g === 'putt' ? 0 : G.jpValue({ yard: 1, junk: 2, jukebox: 3 }[g], bet);
-      const won = await G.MINI[g](value, bet);
-      await G.award(won, bet, { yard: 'Yard Sale', junk: 'Junk Store', jukebox: 'Jukebox Grand', putt: 'Glow Putt' }[g]);
-      G.refresh();
-    });
-  };
-  $('devC').onclick = e => { const b = e.target.closest('button'); if (b) G.runChore(b.dataset.c); };
-  $('devX').onclick = e => {
-    const b = e.target.closest('button'); if (!b) return;
-    const S = G.S, x = b.dataset.x;
-    if (x === 'chips') { S.credits += 1e6; G.toast('+1,000,000 chips'); }
-    if (x === 'broke') { S.credits = 0; G.toast('Broke! Try the Beg button'); }
-    if (x === 'allow') { S.lastClaim = null; G.closeModal(); G.showAllowance(); }
-    if (x === 'day7') { const d = new Date(); d.setDate(d.getDate() - 1); S.lastClaim = G.dayKey(d); S.streak = 6; G.closeModal(); G.showAllowance(); }
-    if (x === 'candy') { S.candyTs = Date.now() - 3 * 77 * 60000; G.toast('Candy dish is full'); }
-    if (x === 'chal') { const ch = G.challenges(); ch.list.forEach(c => { c.p = 0; c.done = false; }); ch.bonus = false; ['spin', 'win', 'big', 'machines', 'jackpot', 'bonus', 'mini', 'lucky', 'chore'].forEach(k => G.event(k, 999)); G.closeModal(); }
-    if (x === 'nag') { S.playMs = 10 * 60000; G.closeModal(); G.toast('Elaine nags on your next spin'); }
-    if (x === 'tree') G.treeDrop(true);
-    if (x === 'level') { G.gainXp(G.xpNeed(S.level) - S.xp); }
-    if (x === 'chores') { S.begDay = null; S.begs = 0; S.choresDone = []; G.toast('Chores reset'); }
-    if (x === 'sd') { const sd = G.weekShowdown(); sd.best = Math.max(sd.best, 777777); const d = new Date(sd.week + 'T00:00:00'); d.setDate(d.getDate() - 7); sd.week = G.dayKey(d); G.closeModal(); G.weekShowdown(); }
-    G.save(); G.setCredits(400); G.refresh(); if (G.screen === 'lobby') renderLobby();
-  };
-}
-G.devMenu = devMenu;
 
 // ---------- wiring ----------
 $('menuBtn').onclick = showMenu;
 $('jarBtn').onclick = G.showAllowance;
 $('homeBtn').onclick = goLobby;
 $('begBtn').onclick = G.chores;
-$('devBtn').onclick = devMenu;
 $('modal').addEventListener('click', e => { if (e.target === $('modal') && !G.modalLocked) G.closeModal(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && G.modalOpen && !G.modalLocked) G.closeModal();
@@ -208,8 +120,8 @@ document.addEventListener('visibilitychange', () => {
 document.addEventListener('visibilitychange', () => { if (!document.hidden) Snd.music.play(G.screen === 'game' ? G.THEMES[G.curMachine()].music : 'lounge'); });
 setInterval(() => { G.updateJar(); if (G.screen === 'lobby' && !G.modalOpen) G.renderDaily(); }, 30000);
 // Music needs a tap before browsers allow sound.
-const kick = () => { Snd.audio(); Snd.music.play(G.screen === 'game' ? G.THEMES[G.curMachine()].music : 'lounge'); removeEventListener('pointerdown', kick); };
-addEventListener('pointerdown', kick);
+const kick = () => { Snd.audio(); Snd.music.play(G.screen === 'game' ? G.THEMES[G.curMachine()].music : 'lounge'); ['pointerdown', 'touchend', 'click'].forEach(e => removeEventListener(e, kick)); };
+['pointerdown', 'touchend', 'click'].forEach(e => addEventListener(e, kick));
 
 // ---------- boot ----------
 G.sizeFx(); renderLobby(); G.updateTop(); G.weekShowdown();

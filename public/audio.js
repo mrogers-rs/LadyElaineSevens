@@ -6,6 +6,8 @@ function audio() {
   if (!enabled) return null;
   try {
     if (!ac) {
+      // iPhones mute web audio when the silent switch is on unless the page plays as media.
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
       ac = new (window.AudioContext || window.webkitAudioContext)();
       master = ac.createGain(); master.gain.value = 0.5; master.connect(ac.destination);
       sfxBus = ac.createGain(); sfxBus.gain.value = 0.9; sfxBus.connect(master);
@@ -151,6 +153,17 @@ function speak(text) {
     speechSynthesis.speak(u);
   } catch (e) { }
 }
+
+// iOS only lets sound start from a completed tap: unlock on the first touchend/click and play a silent blip.
+let unlocked = false;
+function unlock() {
+  const a = audio(); if (!a) return;
+  if (a.state !== 'running') a.resume();
+  if (!unlocked) { try { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); } catch (e) { } }
+  if (a.state === 'running') { unlocked = true; ['touchend', 'click', 'keydown'].forEach(ev => removeEventListener(ev, unlock, true)); }
+}
+['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, true));
+document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') { unlocked = false; ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, true)); } });
 
 window.Snd = { audio, tone, noise, riff, sfx, music, speak, set enabled(v) { enabled = v; if (!v) music.stop(); }, get enabled() { return enabled; } };
 })();
