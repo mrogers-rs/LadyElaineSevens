@@ -159,8 +159,37 @@ function speak(text) {
 }
 
 // iOS only lets sound start from a completed tap: unlock on the first touchend/click and play a silent blip.
+// The silent switch mutes web audio unless something on the page is playing as media. Inside another
+// site's frame (the MikeroSoft Games launcher) audioSession has no effect, so also loop a silent clip.
+let mediaKeep = null;
+function silentWav() {
+  const rate = 8000, n = rate / 2, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, rate, true); v.setUint32(28, rate, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+  for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+}
+function keepMedia() {
+  if (!enabled) return;
+  try {
+    if (!mediaKeep) {
+      mediaKeep = document.createElement('audio');
+      mediaKeep.src = silentWav(); mediaKeep.loop = true; mediaKeep.preload = 'auto';
+      mediaKeep.setAttribute('playsinline', ''); mediaKeep.setAttribute('x-webkit-airplay', 'deny'); mediaKeep.disableRemotePlayback = true;
+    }
+    if (mediaKeep.paused) { const pr = mediaKeep.play(); if (pr) pr.catch(() => { }); }
+  } catch (e) { }
+}
+document.addEventListener('visibilitychange', () => {
+  if (!mediaKeep) return;
+  if (document.hidden) { mediaKeep.pause(); return; }
+  keepMedia(); // may need a tap on iPhone: try again on the next one
+  ['touchend', 'click'].forEach(ev => addEventListener(ev, keepMedia, { capture: true, once: true }));
+});
 let unlocked = false;
 function unlock() {
+  keepMedia();
   const a = audio(); if (!a) return;
   if (a.state !== 'running') a.resume();
   if (!unlocked) { try { const b = a.createBuffer(1, 1, 22050), src = a.createBufferSource(); src.buffer = b; src.connect(a.destination); src.start(0); } catch (e) { } }
@@ -169,5 +198,5 @@ function unlock() {
 ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, true));
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ac && ac.state !== 'running') { unlocked = false; ['touchend', 'click', 'keydown'].forEach(ev => addEventListener(ev, unlock, true)); } });
 
-window.Snd = { audio, tone, noise, riff, sfx, music, speak, set enabled(v) { enabled = v; if (!v) music.stop(); }, get enabled() { return enabled; } };
+window.Snd = { audio, tone, noise, riff, sfx, music, speak, set enabled(v) { enabled = v; if (!v) { music.stop(); if (mediaKeep) mediaKeep.pause(); } else keepMedia(); }, get enabled() { return enabled; } };
 })();
