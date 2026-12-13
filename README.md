@@ -47,7 +47,7 @@ Every machine is tuned to about 98% return, counting the jackpots, mini-games, f
 - **Daily challenges**: three a day. Finish all three for a free Cookie Jar.
 - **Family tree**: 49 fictional relatives in 7 branches, found on wins and bonuses. Completing a branch pays out.
 - **Sevens Showdown**: a weekly biggest-win board against the regulars, with prizes when the week ends.
-- **Begging**: when you're broke, Elaine pays for one of nine mundane chores, each once a day:
+- **Begging**: when you're broke, Elaine pays for one of eleven mundane chores, each once a day:
   - glue the cookie jar;
   - sort stickers;
   - unwrap candy;
@@ -56,7 +56,9 @@ Every machine is tuned to about 98% return, counting the jackpots, mini-games, f
   - copy the family tree;
   - wash the burger dishes;
   - ice the Christmas cookies (trace the icing line on 5 cookies);
-  - push her cart at the junk store (alternate left and right taps; the cart fills with what she buys).
+  - push her cart at the junk store (alternate left and right taps; the cart fills with what she buys);
+  - clean your bedroom (drag or tap every toy into the toy chest);
+  - wake Nanny up (tap the nudge buttons faster than she dozes off; she says "I'm awake.").
 
   The pay drops with each beg.
 - **The 10-minute nag**: after every 10 minutes of active play, Elaine stops the reels, scolds you for playing too long and hands you a random chore. No spins until it's done; it pays chips and resets the clock.
@@ -80,7 +82,7 @@ public/            Everything Cloudflare Pages serves (output directory)
   extras.js        Candy dish, challenges, family tree, Sevens Showdown
   machine.js       The reel engine: spins, features, free spins, encores, Sophie the beagle, pay tables
   minigames.js     Elaine's Trunk, Yard Sale, Junk Store, Fix the Jukebox, Glow Putt, 7s From the Sky
-  chores.js        The nine begging chores
+  chores.js        The eleven begging chores
   main.js          Lobby, menus, start-up
   concept/         The concept document
 tools/sim.js       Payout simulator

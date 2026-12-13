@@ -13,6 +13,8 @@ const CHORES = [
   { id: 'dishes', name: 'Wash the burger dishes', icon: 'burger', blurb: 'Seven greasy plates' },
   { id: 'cookies', name: 'Ice the Christmas cookies', icon: 'xcookie', blurb: 'Trace the icing on 5 cookies' },
   { id: 'cart', name: 'Push her junk-store cart', icon: 'lamp', blurb: 'Left, right, left. Watch it fill up.' },
+  { id: 'room', name: 'Clean your bedroom', icon: 'bear', blurb: 'Every toy back in the toy chest' },
+  { id: 'nanny', name: 'Wake Nanny up', icon: 'recliner', blurb: 'She is NOT sleeping. Nudge her anyway.' },
 ];
 G.CHORES = CHORES;
 const today = () => G.dayKey();
@@ -408,6 +410,146 @@ RUN.cart = (pay, id) => {
   addEventListener('keydown', key);
   ctl.cleanup = () => removeEventListener('keydown', key);
   ctl.progress(0, `0 treasures in the cart · 0 of ${STEPS} steps`);
+};
+// ---------- 10. clean your bedroom ----------
+const TOYS = [['bear', 'Teddy bear'], ['toy', 'Wind-up toy'], ['drum', 'Drum'], ['guitar', 'Toy guitar'], ['golf', 'Bouncy ball'], ['record', 'Record'], ['dolls', 'Doll'], ['cards', 'Baseball cards'], ['mic', 'Toy microphone'], ['note', 'Music box'], ['candy', 'Candy wrapper'], ['popcorn', 'Popcorn popper']];
+RUN.room = (pay, id) => {
+  const toys = TOYS.slice().sort(() => Math.random() - 0.5).slice(0, 10), N = toys.length;
+  const spots = [];
+  const ctl = open(id, 'Clean your bedroom', "This room is a disaster, darling. Put every toy back in the toy chest. Drag them, or tap and I'll help you toss.",
+    `<div class="room" id="room">
+      <svg class="roombg" viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="320" height="150" fill="#f2c7d6"/><g fill="#e9b3c5"><circle cx="30" cy="30" r="5"/><circle cx="90" cy="70" r="5"/><circle cx="150" cy="25" r="5"/><circle cx="210" cy="75" r="5"/><circle cx="270" cy="30" r="5"/></g>
+        <rect y="150" width="320" height="90" fill="#b98a5a"/><g stroke="#a27546" stroke-width="2"><path d="M0 170h320M0 195h320M0 220h320"/></g>
+        <rect x="20" y="20" width="70" height="56" rx="4" fill="#bfe6ff" stroke="#fff" stroke-width="6"/><path d="M55 20v56M20 48h70" stroke="#fff" stroke-width="4"/>
+        <rect x="120" y="96" width="120" height="58" rx="8" fill="#5a8ad8"/><rect x="120" y="86" width="26" height="70" rx="6" fill="#8a5a2a"/><rect x="132" y="100" width="34" height="18" rx="8" fill="#fff"/>
+        <path d="M120 120h120v26H120z" fill="#ffd36b" opacity=".7"/>
+        <ellipse cx="80" cy="200" rx="60" ry="16" fill="#ff8ab0" opacity=".6"/>
+      </svg>
+      <div class="chest" id="chest" aria-label="Toy chest"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M8 34h104v50H8z" fill="#c0392b" stroke="#5a0a0a" stroke-width="3"/><path d="M8 34L20 6h80l12 28z" fill="#e05a4a" stroke="#5a0a0a" stroke-width="3"/><path d="M8 50h104" stroke="#ffd36b" stroke-width="5"/><rect x="52" y="44" width="16" height="14" rx="2" fill="#ffd36b" stroke="#7a4a00" stroke-width="2"/><text x="60" y="78" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="12" fill="#ffe39a">TOYS</text></svg><b id="chestN">0</b></div>
+    </div>`);
+  const room = $('room'), chest = $('chest');
+  const W = () => room.clientWidth, H = () => room.clientHeight;
+  toys.forEach(([k, n], i) => {
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'roomtoy'; t.innerHTML = G.use(k); t.setAttribute('aria-label', n);
+    // scatter across the floor and the bed, away from the chest in the bottom right
+    let x, y, tries = 0;
+    do { x = 4 + Math.random() * 72; y = 30 + Math.random() * 56; tries++; } while (tries < 30 && (spots.some(([a, b]) => Math.abs(a - x) < 13 && Math.abs(b - y) < 15) || (x > 62 && y > 58)));
+    spots.push([x, y]);
+    t.style.left = x + '%'; t.style.top = y + '%'; t.style.setProperty('--r', (Math.random() * 60 - 30) + 'deg');
+    room.appendChild(t);
+  });
+  let put = 0;
+  const stow = t => {
+    if (t.dataset.in) return; t.dataset.in = 1; t.disabled = true;
+    const rr = room.getBoundingClientRect(), cr = chest.getBoundingClientRect(), tr = t.getBoundingClientRect();
+    const dx = cr.left + cr.width / 2 - (tr.left + tr.width / 2), dy = cr.top + cr.height * 0.35 - (tr.top + tr.height / 2);
+    t.style.transition = 'transform .45s cubic-bezier(.5,-0.4,.6,1), opacity .45s'; t.style.transform = `translate(${dx}px,${dy}px) scale(.3) rotate(200deg)`; t.style.opacity = '0';
+    setTimeout(() => t.remove(), 500);
+    put++; $('chestN').textContent = put; Snd.sfx.pop(); G.buzz(10);
+    chest.classList.remove('gulp'); void chest.offsetWidth; chest.classList.add('gulp');
+    ctl.progress(put / N, `${put} of ${N} toys put away`);
+    if (put === 4) G.mq('Is that a sock under the bed? Never mind. Keep going.');
+    if (put === 7) G.mq(pick(["Almost. Your mother would faint.", 'I can see the carpet! It\'s pink!', 'Look at you. Responsible.']));
+    if (put >= N) ctl.finish(pay, 'Spotless! Now nobody step on a wind-up toy at night.');
+  };
+  // drag a toy to the chest, or tap it to toss
+  let drag = null;
+  room.addEventListener('pointerdown', e => {
+    const t = e.target.closest('.roomtoy'); if (!t || ctl.done || t.dataset.in) return;
+    e.preventDefault(); t.setPointerCapture(e.pointerId);
+    drag = { t, x0: e.clientX, y0: e.clientY, moved: false }; t.classList.add('held');
+  });
+  room.addEventListener('pointermove', e => {
+    if (!drag) return; const dx = e.clientX - drag.x0, dy = e.clientY - drag.y0;
+    if (Math.hypot(dx, dy) > 6) drag.moved = true;
+    drag.t.style.transform = `translate(${dx}px,${dy}px) scale(1.15)`;
+    const cr = chest.getBoundingClientRect(); chest.classList.toggle('over', e.clientX > cr.left && e.clientX < cr.right && e.clientY > cr.top - 20 && e.clientY < cr.bottom);
+  });
+  const up = e => {
+    if (!drag) return; const { t, moved } = drag; drag = null; t.classList.remove('held');
+    const cr = chest.getBoundingClientRect(), over = e.clientX > cr.left && e.clientX < cr.right && e.clientY > cr.top - 20 && e.clientY < cr.bottom;
+    chest.classList.remove('over');
+    if (!moved || over) { t.style.transform = ''; stow(t); return; }
+    t.style.transition = 'transform .25s'; t.style.transform = ''; setTimeout(() => { t.style.transition = ''; }, 260);
+    Snd.sfx.miss();
+  };
+  room.addEventListener('pointerup', up); room.addEventListener('pointercancel', up);
+  ctl.progress(0, `0 of ${N} toys put away`);
+};
+
+// ---------- 11. wake Nanny up ----------
+RUN.nanny = (pay, id) => {
+  const ctl = open(id, 'Wake Nanny up', "Shh. Nanny is in her recliner, \"resting her eyes.\" Wake her up. Keep at it, she drifts right back off.",
+    `<div class="nap" id="nap">
+      <div class="napsay">I'm awake.</div>
+      <svg viewBox="0 0 300 210" aria-hidden="true" id="napSvg">
+        <rect width="300" height="210" rx="14" fill="#3a2a4a"/>
+        <rect x="216" y="22" width="66" height="50" rx="4" fill="#1a1a2a" stroke="#888" stroke-width="3"/><rect x="222" y="28" width="54" height="38" fill="#5a7ab0" class="tv"/>
+        <rect x="0" y="176" width="300" height="34" fill="#6a4a3a"/>
+        <g class="chair">
+          <path d="M40 180l14-30h170l14 30z" fill="#5a3418"/>
+          <path d="M36 70c0-26 18-40 44-40h20c22 0 34 16 34 40v74H36z" fill="#8a5a2a" stroke="#4a2a10" stroke-width="3"/>
+          <path d="M60 120h150c18 0 30 10 30 24v12H52z" fill="#9a6a34" stroke="#4a2a10" stroke-width="3"/>
+          <path d="M210 128l50 8c8 2 10 12 2 16l-56 4z" fill="#8a5a2a" stroke="#4a2a10" stroke-width="3"/>
+          <rect x="24" y="96" width="30" height="58" rx="12" fill="#7a4a20" stroke="#4a2a10" stroke-width="3"/>
+          <rect x="190" y="104" width="30" height="40" rx="12" fill="#7a4a20" stroke="#4a2a10" stroke-width="3"/>
+        </g>
+        <g class="nanny">
+          <path d="M70 120c10-20 40-30 70-26l60 6 40 18c10 6 6 18-6 18l-70-2-90 4z" fill="#ff8ab0" stroke="#a02a5a" stroke-width="2.5"/>
+          <g fill="#fff" opacity=".5"><circle cx="110" cy="116" r="4"/><circle cx="140" cy="110" r="4"/><circle cx="170" cy="116" r="4"/><circle cx="200" cy="114" r="4"/><circle cx="125" cy="128" r="4"/><circle cx="185" cy="128" r="4"/></g>
+          <g class="head">
+            <circle cx="80" cy="74" r="28" fill="#ffd9b8" stroke="#a0623a" stroke-width="2.5"/>
+            <path d="M52 70c-4-22 16-36 34-30 16-8 32 6 24 24-6-8-14-12-24-8-10-6-26-2-34 14z" fill="#e8e8f0" stroke="#9a9aaa" stroke-width="2"/>
+            <g class="shut" stroke="#5a3a2a" stroke-width="3" fill="none" stroke-linecap="round"><path d="M64 78q6 5 12 0"/><path d="M86 78q6 5 12 0"/></g>
+            <g class="awake"><circle cx="70" cy="77" r="5" fill="#fff" stroke="#5a3a2a" stroke-width="2"/><circle cx="92" cy="77" r="5" fill="#fff" stroke="#5a3a2a" stroke-width="2"/><circle cx="71" cy="78" r="2.4" fill="#222"/><circle cx="93" cy="78" r="2.4" fill="#222"/></g>
+            <g fill="none" stroke="#5a3a2a" stroke-width="2"><circle cx="70" cy="77" r="9"/><circle cx="92" cy="77" r="9"/><path d="M79 77h4"/></g>
+            <ellipse class="mouthO" cx="81" cy="92" rx="5" ry="4" fill="#7a2a2a"/>
+            <path class="mouthS" d="M73 92q8 6 16 0" fill="none" stroke="#7a2a2a" stroke-width="2.5" stroke-linecap="round"/>
+          </g>
+        </g>
+        <g class="zzz" font-family="Bungee,Impact,sans-serif" fill="#fff"><text x="112" y="50" font-size="16">z</text><text x="128" y="34" font-size="22">Z</text><text x="150" y="16" font-size="28">Z</text></g>
+      </svg>
+    </div>
+    <div class="meter" aria-label="How awake Nanny is"><i id="awake"></i><span>Awake-o-meter</span></div>
+    <div class="nudges" id="nudges">
+      <button type="button" data-n="9">Nudge</button><button type="button" data-n="6">Tap her shoulder</button>
+      <button type="button" data-n="12">"Nanny!"</button><button type="button" data-n="7">Turn up the TV</button>
+    </div>`);
+  // Nanny is the one asleep, so the host picture steps aside.
+  const hostPic = $('sheet').querySelector('.host svg'); if (hostPic) hostPic.style.display = 'none';
+  let level = 0, last = 0, mid1 = false, mid2 = false, snoreT = 0;
+  const nap = $('nap'), svg = $('napSvg');
+  const show = () => { $('awake').style.width = level + '%'; ctl.progress(level / 100, `${Math.floor(level)}% awake`); svg.style.setProperty('--sleep', 1 - level / 100); };
+  const snore = () => { if (ctl.done || !$('nap')) return; Snd.sfx.snore(); snoreT = setTimeout(snore, 1700 + Math.random() * 600); };
+  snoreT = setTimeout(snore, 600);
+  const drift = setInterval(() => {
+    if (!$('nap')) { clearInterval(drift); return; }
+    if (ctl.done) return;
+    if (performance.now() - last > 500 && level > 0) { level = Math.max(0, level - 2.2); show(); }
+  }, 120);
+  ctl.cleanup = () => { clearInterval(drift); clearTimeout(snoreT); };
+  $('nudges').onclick = e => {
+    const b = e.target.closest('button'); if (!b || ctl.done) return;
+    last = performance.now();
+    let add = +b.dataset.n;
+    // Every so often she snorts, rolls over and slips deeper.
+    if (level > 35 && Math.random() < 0.08) { level = Math.max(0, level - 18); Snd.sfx.snore(); G.mq(pick(['*snort* ...she rolled over. Deeper asleep than ever.', 'She mumbled "five more minutes" and pulled up the blanket.'])); show(); return; }
+    level = Math.min(100, level + add * (0.8 + Math.random() * 0.4));
+    nap.classList.remove('jiggle'); void nap.offsetWidth; nap.classList.add('jiggle');
+    ({ 9: () => Snd.sfx.click(), 6: () => Snd.sfx.tick(), 12: () => Snd.sfx.pop(), 7: () => Snd.sfx.tag() })[b.dataset.n]();
+    G.buzz(8);
+    if (level > 40 && !mid1) { mid1 = true; G.mq("\"Mmmph. I'm just resting my eyes.\""); }
+    if (level > 75 && !mid2) { mid2 = true; G.mq('One eye opened. Then closed. Keep going!'); }
+    show();
+    if (level >= 100) {
+      clearTimeout(snoreT); clearInterval(drift);
+      nap.classList.add('up'); Snd.sfx.bells();
+      G.mq('"I\'m awake." She says she was never asleep. Not even a little.');
+      setTimeout(() => ctl.finish(pay, '"I\'m awake. I was watching that." Sure you were, Nanny.'), 1600);
+    }
+  };
+  show();
 };
 const L = () => window.Logic;
 })();
