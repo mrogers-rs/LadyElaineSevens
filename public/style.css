@@ -209,8 +209,8 @@ body.bounce .host svg{animation:hop .5s 3}
 .tag[hidden]{display:none}
 @keyframes slap{from{transform:scale(3) rotate(-30deg);opacity:0}}
 @keyframes swing{50%{transform:rotate(-8deg)}}
-.mult{position:absolute;left:50%;top:-4px;transform:translateX(-50%);z-index:3;background:var(--pink);color:#fff;font:400 16px Bungee,sans-serif;padding:2px 14px;border-radius:99px;box-shadow:0 0 18px var(--pink);animation:bub .35s cubic-bezier(.3,1.7,.5,1)}
-.mult[hidden]{display:none}
+#mult{position:absolute;left:50%;top:-4px;transform:translateX(-50%);z-index:3;background:var(--pink);color:#fff;font:400 16px Bungee,sans-serif;padding:2px 14px;border-radius:99px;box-shadow:0 0 18px var(--pink);animation:bub .35s cubic-bezier(.3,1.7,.5,1)}
+#mult[hidden]{display:none}
 .reelbox.frost::after{content:'';position:absolute;inset:0;border-radius:12px;background:radial-gradient(circle,#ffffff40,#cfe8ff90);pointer-events:none;animation:fade .9s}
 @keyframes fade{from{opacity:0}}
 .cell.snowed{background:radial-gradient(circle,#fff 40%,#dff0ff);border-radius:30%}
@@ -643,3 +643,6 @@ a.cta{display:grid;place-items:center;text-decoration:none;color:inherit}
   #game .host svg{margin-bottom:56px}
 }
 @media (max-height:500px){.ms-home{width:44px;height:44px;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
+
+/* the multiplier label inside the free-spins bar sits in line, not floating */
+.hud .free .mult{position:static;transform:none;box-shadow:none;background:none;padding:0;animation:none}
