@@ -83,6 +83,7 @@ function showMenu() {
       <button class="cta ghost" id="mBeg" type="button">Elaine's chores</button>
     </div>
     <p class="muted">Spins: ${fmt(totalSpins)} · Jackpots: ${fmt(S.jackpots)} · Biggest win: ${fmt(S.biggest)}</p>
+    <a class="cta ghost msoft-menu" href="https://mikerosoftgames.pages.dev/#ladyelainesevens">&lsaquo; Return to MikeroSoft Games</a>
     <button class="cta ghost" id="mReset" type="button">Start over</button>
     <p class="muted">Lady Elaine's 7s. Made for Mom. Play chips only, no cash value.</p>
     <button class="cta" id="mClose" type="button">Close</button>`, 'Menu');
