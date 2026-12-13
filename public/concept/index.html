@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lady Elaine's 7s</title>
+<meta name="claude:search" content="Game concept and art direction for Lady Elaine's 7s, a sassy Las Vegas style slot machine game built around the number seven and personalized for a real mom. Includes a playable demo slot machine, the host character in a straw sun hat, a yellow pig cookie jar jackpot, seven unlockable machines such as a heavy metal stage and a diner, yard sale and junk store treasure-hunt mini-games, chores for when you go broke, and daily allowance hooks. Crimson and gold casino marquee look.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Bungee&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0610;--bg2:#3d0a18;--velvet:#5a0d22;--gold:#f6c453;--gold2:#ffe39a;--pink:#ff3d8b;--ink:#fff3e4;--mute:#e8c7b9;--line:#7a2438}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Limelight,Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em;color:var(--gold)}
+h2{font-size:clamp(32px,5vw,50px)}
+h3{font-size:24px}
+p{margin:0 0 1em;max-width:68ch}
+a{color:var(--gold2)}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.vel{background:radial-gradient(ellipse at 50% 0,#7a1430,var(--velvet) 60%)}
+.lede{font-size:19px;color:var(--mute)}
+.num{font-family:Bungee,Impact,sans-serif;color:var(--gold)}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:#ffffff0d;border:1px solid var(--line);border-radius:18px;padding:22px}
+.card p:last-child{margin:0}
+.small{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:#1d040bee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);white-space:nowrap}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:8px 14px;border-radius:99px}
+nav a:hover,nav a:focus-visible{background:var(--velvet);color:var(--gold2)}
+nav .brand{font-family:Limelight,serif;color:var(--gold);font-weight:400}
+
+/* hero */
+.hero{background:radial-gradient(circle at 25% 30%,#8a1636 0,transparent 55%),radial-gradient(circle at 80% 80%,#5c0b2a 0,transparent 50%),var(--bg);position:relative;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.logo{font-family:Limelight,serif;font-size:clamp(46px,8vw,92px);line-height:.95;color:var(--gold);text-shadow:0 3px 0 #8a4b00,0 0 30px #ff3d8b66;margin:0}
+.logo b{font-family:Bungee,sans-serif;font-weight:400;color:var(--pink);text-shadow:0 3px 0 #6d0030,0 0 24px #ff3d8baa;display:inline-block;transform:rotate(-6deg)}
+.lady{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:16px;align-items:end;margin-top:18px}
+.lady svg{width:100%;height:auto;filter:drop-shadow(0 10px 20px #0008)}
+.bubble{background:var(--ink);color:#3a0614;border-radius:20px 20px 20px 4px;padding:14px 18px;font-weight:600;font-size:18px;position:relative;min-height:64px}
+.bubble small{display:block;color:#8a2a44;font-weight:400;font-size:14px;margin-top:4px}
+
+/* machine */
+.machine{position:relative;max-width:520px;margin:0 auto;width:100%}
+.cab{background:linear-gradient(180deg,#c8a14a,#8a5c12 8%,#3d0a18 9%,#250510 92%,#8a5c12 93%,#c8a14a);border-radius:28px 28px 18px 18px;padding:14px;box-shadow:0 30px 60px #000a,inset 0 0 0 3px #ffe39a55}
+.top{background:radial-gradient(ellipse at 50% 120%,#ff3d8b,#7a0d34 70%);border-radius:20px 20px 8px 8px;padding:14px 10px 12px;text-align:center;position:relative;border:3px solid var(--gold)}
+.top h3{font-size:clamp(24px,4.5vw,36px);margin:0;color:var(--gold2);text-shadow:0 2px 0 #6d0030}
+.top p{margin:2px auto 0;font-size:13px;color:#ffd8e8}
+.bulbs{display:flex;justify-content:space-between;padding:6px 4px 0}
+.bulbs i{width:9px;height:9px;border-radius:50%;background:#ffe39a;box-shadow:0 0 8px #ffd36b;animation:chase 1.4s infinite}
+.bulbs i:nth-child(odd){animation-delay:.7s}
+@keyframes chase{50%{opacity:.25;box-shadow:none}}
+.jp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.jp div{background:#160308;border:2px solid #7a2438;border-radius:10px;text-align:center;padding:4px 2px;font-size:12px;color:var(--mute)}
+.jp b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(12px,2.6vw,16px);color:var(--gold)}
+.jp .g b{color:var(--pink)}
+.win-line{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#120207;border-radius:14px;padding:10px;border:3px solid var(--gold)}
+.win-line::after{content:"";position:absolute;left:4px;right:4px;top:50%;height:3px;background:#ff3d8b99;transform:translateY(-50%);pointer-events:none}
+.reel{height:clamp(180px,38vw,246px);overflow:hidden;border-radius:10px;background:linear-gradient(180deg,#b9a99a,#fffaf2 22%,#fffaf2 78%,#b9a99a);position:relative}
+.strip{display:flex;flex-direction:column}
+.cell{height:calc(clamp(180px,38vw,246px)/3);display:grid;place-items:center}
+.cell svg{width:78%;height:78%}
+.spinning .strip{animation:roll .16s linear infinite;filter:blur(1.5px)}
+@keyframes roll{from{transform:translateY(-50%)}to{transform:translateY(0)}}
+.land .strip{animation:land .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes land{from{transform:translateY(-18px)}to{transform:none}}
+.hit{animation:hit .5s ease 3}
+@keyframes hit{50%{transform:scale(1.15)}}
+.lcd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.lcd div{background:#0d0105;border-radius:10px;padding:6px 10px;border:2px solid #5a0d22;font-size:12px;color:var(--mute)}
+.lcd b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(15px,3.2vw,20px);color:#ff6fa8;text-shadow:0 0 10px #ff3d8b88}
+.controls{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:99px;border:0;padding:10px 18px;font-weight:800}
+button:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.spin{flex:1 1 160px;background:radial-gradient(circle at 50% 30%,#ff7ab0,#d6005a 60%,#8a0038);color:#fff;font-family:Bungee,sans-serif;font-weight:400;font-size:24px;min-height:62px;box-shadow:0 6px 0 #5c0026,0 10px 20px #0008}
+.spin:active{transform:translateY(4px);box-shadow:0 2px 0 #5c0026}
+.spin:disabled{filter:grayscale(.6);cursor:wait}
+.ghost{background:#ffffff14;color:var(--ink);border:2px solid var(--line)}
+.beg{background:var(--gold);color:#3a0614}
+.note{font-size:13px;color:var(--mute);text-align:center;margin:10px 0 0}
+
+/* overlays */
+.ov{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#14020899;padding:16px}
+.ov.on{display:grid}
+.panel{background:radial-gradient(circle at 50% 0,#8a1636,#2a0610 70%);border:3px solid var(--gold);border-radius:24px;padding:26px;max-width:520px;width:100%;text-align:center;box-shadow:0 30px 80px #000c}
+.big{font-family:Bungee,sans-serif;font-size:clamp(34px,9vw,64px);line-height:1;color:var(--gold);text-shadow:0 4px 0 #8a4b00,0 0 40px #ff3d8b;margin:6px 0;animation:pop .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-8deg)}}
+.amt{font-family:Bungee,sans-serif;font-size:clamp(28px,7vw,44px);color:#fff}
+.compacts{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:10px;margin:16px 0}
+.compacts button{aspect-ratio:1;border-radius:50%;padding:0;background:radial-gradient(circle at 30% 30%,#4a2410 0 5%,transparent 6%),radial-gradient(circle at 68% 40%,#4a2410 0 5%,transparent 6%),radial-gradient(circle at 45% 70%,#4a2410 0 5%,transparent 6%),radial-gradient(circle at 35% 30%,#f5cf8e,#d99a52 55%,#8a5212);border:3px solid #ffe39a;font-family:Bungee,sans-serif;font-weight:400;color:#3a0614;font-size:15px}
+.compacts button.open{background:radial-gradient(circle,#ffd8e8,#ff3d8b);color:#3a0614}
+.compacts button.dud{background:#5a3a42;color:var(--mute);border-color:#7a2438}
+.bar{height:22px;background:#160308;border-radius:99px;overflow:hidden;border:2px solid var(--line);margin:14px 0}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--gold));transition:width .15s}
+.napkin{width:120px;height:120px;margin:8px auto;display:block;border-radius:12px;background:#fffaf2;color:#3a0614;font-weight:800}
+.coin{position:fixed;top:-60px;z-index:60;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6c9,#f6c453 45%,#a8700f);border:2px solid #fff0b0;display:grid;place-items:center;font:400 16px Bungee,sans-serif;color:#7a4a00;animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(calc(100vh + 120px)) rotate(720deg)}}
+.shake{animation:shake .4s 3}
+@keyframes shake{25%{transform:translate(-6px,3px)}75%{transform:translate(6px,-3px)}}
+
+/* loop */
+.loop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;counter-reset:s}
+.step{position:relative;padding:18px 18px 18px 0}
+.step .dot{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--velvet);border:3px solid var(--gold);font:400 26px Bungee,sans-serif;color:var(--gold);margin-bottom:12px}
+.step::after{content:"";position:absolute;top:50px;left:72px;right:6px;height:3px;background:repeating-linear-gradient(90deg,var(--gold) 0 8px,transparent 8px 14px)}
+.step:last-child::after{display:none}
+.step h3{font-size:21px;margin-bottom:6px}
+.step p{font-size:15px;color:var(--mute);margin:0}
+
+/* character */
+.char{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+@media(max-width:800px){.char{grid-template-columns:minmax(0,1fr)}}
+.quips{display:grid;gap:10px;margin-top:14px}
+.quips div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.quips b{color:var(--pink);font-size:14px}
+.quips q{font-style:italic}
+#world-map div{grid-template-columns:minmax(0,190px) minmax(0,1fr)}
+@media(max-width:520px){#world-map div{grid-template-columns:minmax(0,1fr);gap:2px}}
+
+/* paytable */
+.pay{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.pay div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:#ffffff0a;border-radius:14px;padding:8px 14px;border:1px solid var(--line)}
+.pay .sy{display:flex}
+.pay svg{width:42px;height:42px}
+.pay b{font-family:Bungee,sans-serif;font-weight:400;color:var(--gold);font-size:18px}
+.pay span{font-size:14px;color:var(--mute)}
+
+/* machines */
+.mach{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.mc{background:#ffffff0a;border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.mc svg{display:block;width:100%;height:auto}
+.mc .bd{padding:16px 18px 20px;flex:1}
+.mc h3{font-size:23px}
+.mc .lv{display:inline-block;background:var(--gold);color:#3a0614;font-weight:800;border-radius:99px;padding:2px 12px;font-size:14px;margin-bottom:8px}
+.mc .lv.lock{background:#ffffff1a;color:var(--mute)}
+.mc p{font-size:15px;margin:0 0 6px}
+.mc .ft{color:var(--gold2);font-size:15px}
+
+/* tiers */
+.tiers{display:grid;gap:12px}
+.tier{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) minmax(0,110px);gap:18px;align-items:center;padding:16px 20px;border-radius:16px;background:#ffffff0a;border:1px solid var(--line)}
+.tier .nm{font-family:Bungee,sans-serif;font-size:22px;line-height:1.1}
+.tier .x{font-family:Bungee,sans-serif;text-align:end;color:var(--gold)}
+.tier p{margin:0;font-size:15px}
+@media(max-width:640px){.tier{grid-template-columns:minmax(0,1fr)}.tier .x{text-align:start}}
+.meter{height:10px;border-radius:99px;background:#ffffff14;margin-top:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--gold))}
+
+/* chores */
+.chores{display:grid;gap:8px}
+.ch{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) minmax(0,90px) minmax(0,90px);gap:16px;align-items:center;padding:14px 18px;border-radius:14px;background:#ffffff0a;border:1px solid var(--line)}
+.ch h3{font-size:20px;margin:0}
+.ch p{margin:0;font-size:15px;color:var(--mute)}
+.ch .r{font-family:Bungee,sans-serif;color:var(--gold);text-align:end}
+.ch .t{text-align:end;font-size:15px}
+.ch.hd{background:none;border:0;padding-block:0;font-size:14px;color:var(--mute)}
+@media(max-width:700px){.ch{grid-template-columns:minmax(0,1fr) auto}.ch p{grid-column:1/-1}.ch .t{text-align:start}.ch.hd{display:none}}
+
+/* streak */
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end}
+.day{text-align:center}
+.day .col{background:linear-gradient(180deg,var(--gold2),var(--gold) 40%,#a8700f);border-radius:10px 10px 4px 4px;margin-bottom:6px}
+.day.d7 .col{background:linear-gradient(180deg,#ffb3d1,var(--pink) 40%,#8a0038)}
+.day b{display:block;font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(11px,2.2vw,16px);color:var(--gold)}
+.day.d7 b{color:var(--pink)}
+.day span{font-size:13px;color:var(--mute)}
+
+/* palette */
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:12px}
+.sw div{border-radius:16px;padding:70px 14px 12px;font-size:14px;font-weight:600;border:1px solid #ffffff22}
+.type{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:24px}
+
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px}
+.road .card h3{font-size:22px}
+.road ul{margin:0;padding-left:20px;font-size:15px}
+footer{padding:28px max(5vw,16px);text-align:center;color:var(--mute);font-size:14px;background:#1d040b}
+
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.coin{display:none}}
+</style>
+</head>
+<body>
+
+<!-- symbol art -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset="1" stop-color="#a3001b"/></linearGradient>
+<linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#f6c453"/><stop offset="1" stop-color="#a8700f"/></linearGradient>
+<linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset=".45" stop-color="#5cc8ff"/><stop offset="1" stop-color="#1450c8"/></linearGradient>
+<linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fbd"/><stop offset="1" stop-color="#c2004f"/></linearGradient>
+<linearGradient id="gHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".6" stop-color="#f2c76a"/><stop offset="1" stop-color="#b9822a"/></linearGradient>
+<linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdcc0"/><stop offset="1" stop-color="#e9a983"/></linearGradient>
+<linearGradient id="gStraw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6bf"/><stop offset="1" stop-color="#d2b077"/></linearGradient>
+<linearGradient id="gSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6d1cc"/><stop offset=".55" stop-color="#9c958f"/><stop offset="1" stop-color="#6e6661"/></linearGradient>
+<linearGradient id="gMust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".55" stop-color="#e0a812"/><stop offset="1" stop-color="#9c6c00"/></linearGradient>
+<linearGradient id="gLens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0b2a"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient>
+<symbol id="s-r7" viewBox="0 0 100 100"><text x="50" y="84" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="92" fill="url(#gRed)" stroke="#ffd36b" stroke-width="4" paint-order="stroke">7</text></symbol>
+<symbol id="s-g7" viewBox="0 0 100 100"><text x="50" y="84" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="92" fill="url(#gGold)" stroke="#7a2400" stroke-width="4" paint-order="stroke">7</text></symbol>
+<symbol id="s-b7" viewBox="0 0 100 100"><path d="M50 4l10 12-10 12-10-12z" fill="#fff"/><text x="50" y="88" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="84" fill="url(#gBlue)" stroke="#0a2a7a" stroke-width="4" paint-order="stroke">7</text><path d="M78 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/></symbol>
+<symbol id="s-ch" viewBox="0 0 100 100"><path d="M36 60C40 34 52 18 72 10M64 62C62 40 66 24 72 10" stroke="#2f7a1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M72 10c8 2 16 8 18 16-10 0-16-6-18-16z" fill="#3fa02a"/><circle cx="34" cy="70" r="20" fill="url(#gRed)"/><circle cx="66" cy="72" r="20" fill="url(#gRed)"/><circle cx="28" cy="63" r="5" fill="#fff9"/><circle cx="60" cy="65" r="5" fill="#fff9"/></symbol>
+<symbol id="s-bell" viewBox="0 0 100 100"><g transform="rotate(-24 50 50)"><path d="M10 38l6-4 4 4 4-4 4 4h44l4-4 4 4 4-4 6 4v24l-6 4-4-4-4 4-4-4H28l-4 4-4-4-4 4-6-4z" fill="#ffb21e" stroke="#9c5a00" stroke-width="2.5"/><rect x="28" y="40" width="44" height="20" rx="4" fill="#5a2a0a"/><text x="50" y="55" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="11" fill="#ffd84a">CRUNCH</text><path d="M16 42h8" stroke="#fff8" stroke-width="3" stroke-linecap="round"/></g></symbol>
+<symbol id="s-bar" viewBox="0 0 100 100"><path d="M14 34l8-6 8 6 8-6 8 6v32l-8 6-8-6-8 6-8-6z" fill="#c9ccd2" stroke="#7d828c" stroke-width="2"/><path d="M54 34l8-6 8 6 8-6 8 6v32l-8 6-8-6-8 6-8-6z" fill="#c9ccd2" stroke="#7d828c" stroke-width="2"/><rect x="24" y="30" width="52" height="40" rx="5" fill="#4a2410" stroke="#2a1206" stroke-width="2"/><text x="50" y="56" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="14" fill="#e8c98a">MINI</text><path d="M30 36h22" stroke="#fff5" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="s-lip" viewBox="0 0 100 100"><rect x="47" y="4" width="8" height="52" fill="#6b3d1e" transform="rotate(28 50 50)"/><path d="M58 4l14 4-4 12-12-4z" fill="#222" transform="rotate(28 50 50)"/><path d="M50 50l-26 40 14-8 12 12 12-12 14 8z" fill="url(#gRed)" stroke="#3a0008" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 66l-6 10 10-4z" fill="#ffd84a"/><circle cx="50" cy="74" r="4" fill="#222"/><path d="M40 62l-8 12" stroke="#fff8" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="s-mar" viewBox="0 0 100 100"><path d="M14 46c0-20 16-32 36-32s36 12 36 32z" fill="#e0a04a" stroke="#8a5212" stroke-width="2"/><g fill="#fff6d6"><ellipse cx="34" cy="28" rx="2.5" ry="1.5"/><ellipse cx="50" cy="22" rx="2.5" ry="1.5"/><ellipse cx="64" cy="30" rx="2.5" ry="1.5"/><ellipse cx="44" cy="36" rx="2.5" ry="1.5"/></g><path d="M10 48q10-6 20 0t20 0 20 0 20 0v6H10z" fill="#c8402a"/><path d="M12 54h76l-6 6H18z" fill="#ffc72c"/><rect x="12" y="58" width="76" height="9" rx="4" fill="#5a2a12"/><path d="M10 68q10-6 20 0t20 0 20 0 20 0v4H10z" fill="#c8402a"/><rect x="12" y="72" width="76" height="9" rx="4" fill="#5a2a12"/><path d="M14 82h72c0 6-6 10-14 10H28c-8 0-14-4-14-10z" fill="#e0a04a" stroke="#8a5212" stroke-width="2"/></symbol>
+<symbol id="s-crown" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="34" ry="5" fill="#0003"/><ellipse cx="54" cy="58" rx="36" ry="26" fill="url(#gMust)" stroke="#8a5a00" stroke-width="2"/><path d="M26 46h-14a6 14 0 0 0 0 28h14z" fill="#e0a812" stroke="#8a5a00" stroke-width="2"/><ellipse cx="12" cy="60" rx="5" ry="14" fill="#ffd84a" stroke="#8a5a00" stroke-width="2"/><path d="M30 34c-12 6-12 26-2 34 10-6 12-26 2-34z" fill="#3a2410"/><path d="M28 40c-4 6-4 14-1 20" stroke="#fff6" stroke-width="2" fill="none"/><path d="M34 40c14-6 34-6 52 2" stroke="#8a5a00" stroke-width="2" fill="none"/><path d="M56 34c-2-8 4-14 8-12s4 10-2 12" stroke="#c99a14" stroke-width="4" fill="none"/><g fill="#6b6a2a" stroke="#3a2410"><circle cx="72" cy="58" r="4"/><circle cx="78" cy="64" r="4"/><circle cx="70" cy="66" r="4"/><circle cx="76" cy="72" r="4"/></g><path d="M50 56c6 0 10 8 8 16-4 4-12 2-14-4 0-6 2-12 6-12z" fill="#c8641a"/><ellipse cx="44" cy="48" rx="8" ry="4" fill="#fff8"/></symbol>
+<symbol id="ladyArt" viewBox="0 0 300 360">
+<ellipse cx="150" cy="352" rx="120" ry="8" fill="#0006"/>
+<path d="M34 360c6-58 46-86 116-86s110 28 116 86z" fill="#f9dde3"/>
+<path d="M210 282c30 14 50 40 56 78h-60c4-30 6-56 4-78z" fill="#ecbcc8"/>
+<path d="M34 360c4-30 16-52 34-64l14 64z" fill="#f2cdd6"/>
+<g transform="translate(138 322)">
+<g fill="#ef6f9c"><ellipse rx="10" ry="26" transform="rotate(0)"/><ellipse rx="10" ry="26" transform="rotate(30)"/><ellipse rx="10" ry="26" transform="rotate(60)"/><ellipse rx="10" ry="26" transform="rotate(90)"/><ellipse rx="10" ry="26" transform="rotate(120)"/><ellipse rx="10" ry="26" transform="rotate(150)"/></g>
+<g fill="#f7a1bf"><ellipse rx="6" ry="16" transform="rotate(15)"/><ellipse rx="6" ry="16" transform="rotate(75)"/><ellipse rx="6" ry="16" transform="rotate(135)"/></g>
+<circle r="6" fill="#d94a7c"/></g>
+<ellipse cx="182" cy="342" rx="22" ry="16" fill="#f4a35c" opacity=".9"/><ellipse cx="178" cy="338" rx="12" ry="8" fill="#f8c08a"/>
+<path d="M104 340c-10-10-12-22-6-30 8 6 10 18 6 30zM112 352c-14-2-22-10-22-18 10 0 18 8 22 18z" fill="#7fa7a0"/>
+<rect x="128" y="236" width="44" height="44" rx="6" fill="url(#gSkin)"/>
+<path d="M128 252c14 10 30 10 44 0v-16h-44z" fill="#d48e6b"/>
+<path d="M118 276c10 10 54 10 64 0" stroke="#ecbcc8" stroke-width="5" fill="none"/>
+<path d="M84 132c-10 36-4 70 18 84l12-76zM216 132c10 36 4 70-18 84l-12-76z" fill="url(#gSilver)"/>
+<ellipse cx="150" cy="182" rx="58" ry="70" fill="url(#gSkin)"/>
+<path d="M150 112c32 0 58 32 58 70s-26 70-58 70c20-16 32-42 32-70s-12-54-32-70z" fill="#d9926c" opacity=".4"/>
+<ellipse cx="150" cy="122" rx="62" ry="16" fill="#c98a68" opacity=".55"/>
+<path d="M92 160c-2-22 8-36 20-40 16 10 54 14 82-4 10 10 14 26 14 44-6-16-12-22-18-26-24 8-54 8-78-2-10 6-16 16-20 28z" fill="url(#gSilver)"/>
+<path d="M210 130c-34 4-76 6-108 8-10 6-14 16-12 28 10-12 24-16 38-17 30-2 58-8 82-19z" fill="url(#gSilver)"/>
+<path d="M200 134c-30 6-60 8-90 12M180 138c-24 6-48 8-70 14" stroke="#e8e4e0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+<path d="M106 128c12 6 30 8 46 6M160 132c14-2 28-6 38-12" stroke="#ece8e4" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M95 150c2-10 6-16 10-20M206 150c-2-10-5-16-9-20" stroke="#a8a09a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="91" cy="188" rx="8" ry="13" fill="#e9a983"/><ellipse cx="209" cy="188" rx="8" ry="13" fill="#e9a983"/>
+<text x="91" y="206" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="13" fill="url(#gGold)" stroke="#7a4a00" stroke-width=".8">7</text>
+<text x="209" y="206" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="13" fill="url(#gGold)" stroke="#7a4a00" stroke-width=".8">7</text>
+<path d="M110 160c8-7 20-8 30-4M162 156c10-6 22-6 32 2" stroke="#6b5a52" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M112 175c6-7 18-7 24 0-6 4-18 4-24 0zM164 175c6-7 18-7 24 0-6 4-18 4-24 0z" fill="#fffaf2"/>
+<circle cx="124" cy="174" r="4.8" fill="#6a3f22"/><circle cx="176" cy="174" r="4.8" fill="#6a3f22"/>
+<circle cx="125.6" cy="172.4" r="1.5" fill="#fff"/><circle cx="177.6" cy="172.4" r="1.5" fill="#fff"/>
+<path d="M111 175c6-8 20-8 26 0M163 175c6-8 20-8 26 0" stroke="#3a2a26" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M114 181c6 3 14 3 20 0M166 181c6 3 14 3 20 0" stroke="#c98a68" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M109 176l-7-2M109 180l-7 3M191 176l7-2M191 180l7 3" stroke="#c07a58" stroke-width="2" stroke-linecap="round"/>
+<path d="M150 170c-4 14-7 22 0 25 3 1 6 0 8-2" stroke="#c07a58" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="114" cy="198" rx="13" ry="8" fill="#ff7a8a" opacity=".45"/><ellipse cx="186" cy="198" rx="13" ry="8" fill="#ff7a8a" opacity=".45"/>
+<path d="M116 210c10 4 58 4 68 0-4 22-18 32-34 32s-30-10-34-32z" fill="#7a1f30"/>
+<path d="M118 211c12 4 52 4 64 0l-2 8c-18 4-42 4-60 0z" fill="#fffaf2"/>
+<path d="M136 234c8 4 20 4 28 0-4-6-24-6-28 0z" fill="#e86b7e"/>
+<path d="M114 208c12 6 60 6 72 0" stroke="#c9566c" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M108 202c-4 6-4 12 0 18M192 202c4 6 4 12 0 18" stroke="#c98a68" stroke-width="2" fill="none" stroke-linecap="round"/>
+<g transform="translate(0 -16)"><ellipse cx="150" cy="128" rx="140" ry="34" fill="url(#gStraw)" transform="rotate(-4 150 128)"/>
+<g fill="none" stroke="#b8935a" stroke-width="1.4" opacity=".6" transform="rotate(-4 150 128)"><ellipse cx="150" cy="128" rx="128" ry="29"/><ellipse cx="150" cy="128" rx="114" ry="25"/><ellipse cx="150" cy="128" rx="100" ry="21"/></g>
+<path d="M12 130c40 30 236 24 276-10" stroke="#9c7a44" stroke-width="3" fill="none" opacity=".5"/>
+<path d="M92 120c-4-44 22-74 58-74s64 28 60 70c-30 12-88 14-118 4z" fill="url(#gStraw)"/>
+<path d="M150 46c34 0 60 26 60 70-8 3-16 5-26 6 6-34-10-64-34-76z" fill="#b8935a" opacity=".35"/>
+<path d="M92 108c34 10 86 10 118-2l1 14c-30 12-88 14-118 4z" fill="#fff3df"/>
+<path d="M210 108c10 2 22 12 22 26-10-4-16-12-20-20" fill="#fff3df"/>
+<g transform="translate(110 108)">
+<circle cx="0" cy="0" r="14" fill="#ff7f6e"/><circle cx="22" cy="-4" r="13" fill="#ff8f78"/><circle cx="-18" cy="6" r="12" fill="#f46a5e"/><circle cx="40" cy="2" r="11" fill="#ff7f6e"/><circle cx="8" cy="12" r="11" fill="#f97564"/>
+<g fill="none" stroke="#c8443a" stroke-width="2" stroke-linecap="round"><path d="M-6 0a6 6 0 1 0 6-6M17-4a5 5 0 1 0 5-5M-22 6a4 4 0 1 0 4-4M36 2a4 4 0 1 0 4-4M4 12a4 4 0 1 0 4-4"/></g>
+<path d="M-30 12c4-8 10-10 14-8M52 6c4 4 4 8 2 12" stroke="#6f9a6a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<text x="60" y="8" font-family="Bungee,Impact,sans-serif" font-size="18" fill="url(#gGold)" stroke="#7a4a00" stroke-width="1">7</text>
+</g>
+</g></symbol>
+</defs>
+</svg>
+
+<nav aria-label="Sections"><div class="scroll">
+<a class="brand" href="#top">Lady Elaine's 7s</a>
+<a href="#elaine">Lady Elaine</a><a href="#world">Her world</a><a href="#loop">The loop</a><a href="#paytable">Symbols</a><a href="#machines">Machines</a><a href="#jackpots">Jackpots</a><a href="#wins">Big wins</a><a href="#begging">Begging</a><a href="#daily">Daily hooks</a><a href="#art">Art direction</a><a href="#roadmap">Roadmap</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="in">
+<div>
+<h1 class="logo">Lady Elaine's <b>7s</b></h1>
+<p class="lede" style="margin-top:14px">A high-roller Vegas slot game where everything runs on sevens, the house has opinions about you, and the hostess is a real mom with a cookie jar, a toolbox and a heavy metal habit. This is the concept: the look, the host, the machines and the hooks.</p>
+<div class="lady">
+<svg viewBox="0 0 300 360" role="img" aria-label="Lady Elaine: wide straw sun hat with coral roses, short silver-grey hair, brown eyes, a big smile and a pink floral top"><use href="#ladyArt"/></svg>
+<div class="bubble" id="quip" aria-live="polite">Seven thousand chips, darling. Try not to embarrass us both.<small>Lady Elaine, your hostess</small></div>
+</div>
+</div>
+
+<div class="machine" id="machine">
+<div class="cab">
+<div class="top">
+<h3>Lucky Lady 777</h3>
+<p>Every 7th spin is a Lucky Spin</p>
+<div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="jp">
+<div>Mini<b id="jp0">777</b></div><div>Minor<b id="jp1">7,777</b></div><div>Major<b id="jp2">77,777</b></div><div class="g">Grand<b id="jp3">777,777</b></div>
+</div>
+<div class="win-line" id="reels"></div>
+<div class="lcd">
+<div>Credits<b id="bal">7,777</b></div>
+<div>Bet<b id="bet">77</b></div>
+<div>Win<b id="win">0</b></div>
+</div>
+<div class="controls">
+<button class="ghost" id="betBtn" type="button">Bet</button>
+<button class="spin" id="spinBtn" type="button">Spin</button>
+<button class="beg" id="begBtn" type="button" hidden>Beg Elaine</button>
+</div>
+</div>
+<p class="note">Playable demo with boosted odds. Spin counter: <span id="lucky">7 to Lucky Spin</span>. Play chips only.</p>
+</div>
+</div></header>
+
+<section class="band vel" id="elaine"><div class="in char">
+<div>
+<svg viewBox="0 0 300 360" role="img" aria-label="Lady Elaine portrait" style="width:min(100%,280px);height:auto;display:block;margin-bottom:12px;filter:drop-shadow(0 12px 24px #0008)"><use href="#ladyArt"/></svg>
+<h2>Meet Lady Elaine</h2>
+<p class="lede">The owner of the casino and the voice of the whole game. A small-town mom from Pipestone, Minnesota, who never passed a yard sale she didn't stop at, fixed the family jukebox with her own two hands, and goes to heavy metal concerts in her 80s. She bought the casino with yard-sale finds she flipped for a fortune. Now she wears her best garden-party hat and judges every bet you make.</p>
+<p>She lives in a corner of every screen and reacts to everything: big bets, near misses, long dry spells, coming back after a day away. She is never cruel and never boring. She roasts you, then roots for you. That is the hook: players come back to hear what she says next.</p>
+<p><b>Look:</b> a wide straw sun hat with coral roses, a cream ribbon and a gold 7 hat pin; short silver-grey hair with a side-swept fringe; warm brown eyes that crinkle when she grins; the biggest smile in Vegas; a blush-pink top with a painted flower; tiny gold 7 earrings. <b>Voice:</b> Minnesota nice, with teeth. Says "uff da" and "darling" in the same breath. <b>Habits:</b> keeps candy in every pocket, eats a double bacon burger with fries and onion rings without blinking, and smiles hardest right before she roasts you.</p>
+</div>
+<div>
+<h3>She has a line for every moment</h3>
+<div class="quips" id="quips"></div>
+<p class="small" style="margin-top:12px">Target: 700+ lines at launch so she rarely repeats herself, with mood states (charmed, bored, impressed, worried) that change which lines she picks.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="world"><div class="in">
+<h2>Built from the real Lady Elaine</h2>
+<p class="lede">This game is a gift for a real mom from Pipestone, Minnesota. Every feature comes from something she loves, fixes, eats or blasts at full volume.</p>
+<div class="char" style="align-items:start">
+<div class="card" style="padding:18px"><svg viewBox="0 0 340 260" role="img" aria-label="The yellow pig cookie jar: mustard glaze, dark brown ear, a lid with a loop handle, painted pear and grapes, and a gold line where it was glued back together" style="width:100%;height:auto;display:block">
+<ellipse cx="180" cy="236" rx="140" ry="14" fill="#0005"/>
+<path d="M90 214h176l-8 22H98z" fill="#b8860b"/>
+<ellipse cx="180" cy="150" rx="124" ry="84" fill="url(#gMust)"/>
+<path d="M180 66c70 0 124 38 124 84s-54 84-124 84c50-14 84-48 84-84s-34-70-84-84z" fill="#9c6c00" opacity=".35"/>
+<path d="M70 112H38a16 38 0 0 0 0 76h32z" fill="#e0a812"/>
+<ellipse cx="38" cy="150" rx="16" ry="38" fill="#ffd84a" stroke="#9c6c00" stroke-width="3"/>
+<ellipse cx="34" cy="138" rx="4" ry="7" fill="#9c6c00"/><ellipse cx="34" cy="162" rx="4" ry="7" fill="#9c6c00"/>
+<path d="M68 188c10 8 20 10 30 8" stroke="#7a5200" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M112 84c-34 14-40 80-8 110 30-16 38-88 8-110z" fill="#3a2410"/>
+<path d="M106 98c-12 16-12 50-2 70" stroke="#fff7" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M120 86c40-18 130-18 172 4-6 10-20 18-30 20-40-10-90-10-130 0-8-6-12-14-12-24z" fill="url(#gMust)" stroke="#9c6c00" stroke-width="3"/>
+<path d="M196 56c-6-20 10-34 22-30s14 22-4 30" stroke="#d9a514" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M150 70c40-10 90-8 120 6" stroke="#fff6" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g fill="#8a8a3a" stroke="#3a2410" stroke-width="2" opacity=".85"><circle cx="186" cy="80" r="8"/><circle cx="202" cy="76" r="8"/><circle cx="218" cy="82" r="8"/><circle cx="234" cy="80" r="8"/></g>
+<g fill="#7a7a30" stroke="#2a1a08" stroke-width="2.5"><circle cx="252" cy="140" r="10"/><circle cx="270" cy="150" r="10"/><circle cx="256" cy="160" r="10"/><circle cx="274" cy="170" r="10"/><circle cx="260" cy="180" r="10"/><circle cx="278" cy="130" r="9"/></g>
+<path d="M196 134c22-8 34 20 26 42-14 18-46 12-50-8-4-16 10-30 24-34z" fill="#e8a04a" stroke="#6b3d1e" stroke-width="3"/>
+<path d="M200 140c-6 16-4 30 6 40" stroke="#a3411c" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M170 138c10-12 30-12 40-6-10 8-28 10-40 6z" fill="#3a3a1a"/>
+<path d="M300 140c18-6 22 10 12 14s-10-12 4-14" stroke="#c99a14" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M140 120l14 18-8 14 16 12-6 20 12 14" stroke="#ffe9a0" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<ellipse cx="150" cy="104" rx="26" ry="8" fill="#fff8" transform="rotate(-10 150 104)"/>
+<g transform="translate(300 206)"><circle r="24" fill="#d99a52" stroke="#8a5212" stroke-width="2"/><g fill="#4a2410"><circle cx="-8" cy="-6" r="4"/><circle cx="8" cy="-10" r="3.5"/><circle cx="6" cy="8" r="4"/><circle cx="-10" cy="10" r="3"/></g></g>
+</svg><h3 style="margin-top:10px">The yellow pig cookie jar</h3><p>The family's famous mustard-yellow pig, painted with a pear and grapes, glued back together more than once. In the game it is the jackpot symbol, the daily allowance jar and the Mini jackpot game. The gold line on its side is her repair, kept on purpose.</p></div>
+<div class="quips" id="world-map"></div>
+</div>
+</div></section>
+<section class="band" id="loop"><div class="in">
+<h2>The core loop runs in sevens</h2>
+<p class="lede">Every number in the game is a 7, a 77 or a 777. The loop is tuned so a session ends with something to come back for tomorrow.</p>
+<div class="loop" id="loopSteps"></div>
+</div></section>
+
+<section class="band alt" id="paytable"><div class="in">
+<h2>Symbols and pays</h2>
+<p class="lede">Nine symbols: three sevens, Elaine's favorite foods, a metal guitar, and the family pig cookie jar as the jackpot symbol. Pays below are for the flagship machine, three of a kind on the line, as multiples of the bet.</p>
+<div class="pay" id="pay"></div>
+<p class="small" style="margin-top:14px">Lucky Spin: every 7th spin draws the reels up to three times and keeps the best one. Near misses (two 7s and a blank) get a special Elaine line and a reel shudder.</p>
+</div></section>
+
+<section class="band" id="machines"><div class="in">
+<h2>Seven machines, unlocked as you climb</h2>
+<p class="lede">Players earn XP on every chip wagered. Each unlock is a new world with its own art, music, reel layout and bonus feature. The next locked cabinet always sits in the lobby, glowing, with its unlock bar showing.</p>
+<div class="mach" id="mach"></div>
+</div></section>
+
+<section class="band vel" id="jackpots"><div class="in">
+<h2>Jackpots send you treasure hunting</h2>
+<p class="lede">A jackpot is never a number that just appears. Elaine grabs her purse, and you go treasure hunting with her: the cookie jar, yard sales, the junk store and the jukebox in her garage. Four jackpot tiers and two bonus rounds.</p>
+<div class="grid" id="jps"></div>
+</div></section>
+
+<section class="band" id="wins"><div class="in">
+<h2>Wins get louder the bigger they are</h2>
+<p class="lede">Five tiers of celebration. Each one stacks on the last: more coins, more light, more Elaine. The count-up always runs a beat longer than feels necessary. That pause is the drug.</p>
+<div class="tiers" id="tiers"></div>
+<p class="small" style="margin-top:14px">Every celebration past Big Win can be skipped after two seconds, and the count-up lands on the final number at once.</p>
+</div></section>
+
+<section class="band alt" id="begging"><div class="in">
+<h2>Broke? Beg Elaine</h2>
+<p class="lede">When credits drop below the smallest bet, Elaine offers work. The chores are mundane on purpose, slow on purpose, and pay just enough to get back on the reels. Each one can be done once a day, and her patience shortens with every visit.</p>
+<div class="chores" id="chores"></div>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>Beg 1</h3><p>"Oh, sweetie. Fine. The cookie jar needs gluing." Full pay.</p></div>
+<div class="card"><h3>Beg 2</h3><p>"Again? I'm starting to think you like chores." Pay drops to 70%.</p></div>
+<div class="card"><h3>Beg 3+</h3><p>"I'm not a bank, I'm a lady. Come back tomorrow." Pay drops to 50%, and the allowance timer moves to the top of the screen.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="daily"><div class="in">
+<h2>Come back every day</h2>
+<p class="lede">The daily allowance is the backbone. Every morning Elaine fills the pig cookie jar with chips. It grows for seven days in a row, then overflows on day seven. Miss a day and Elaine notices.</p>
+<div class="week" id="week"></div>
+<div class="grid" style="margin-top:28px" id="hooks"></div>
+</div></section>
+
+<section class="band vel" id="art"><div class="in">
+<h2>Art direction: Vegas velvet</h2>
+<p class="lede">Modern Vegas cabinet style: deep velvet crimson, polished gold, hot-pink neon. Everything glossy and lit from above, as if under casino ceiling lights. Reels are cream paper with chrome edges so symbols pop.</p>
+<div class="sw">
+<div style="background:#2a0610">Velvet night<br>#2a0610</div>
+<div style="background:#5a0d22">Crimson<br>#5a0d22</div>
+<div style="background:#f6c453;color:#3a0614">Casino gold<br>#f6c453</div>
+<div style="background:#ff3d8b;color:#3a0614">Elaine pink<br>#ff3d8b</div>
+<div style="background:#e0a812;color:#3a0614">Cookie jar mustard<br>#e0a812</div>
+<div style="background:#a3412c">Pipestone red<br>#a3412c</div>
+<div style="background:#ff7f6e;color:#3a0614">Hat rose coral<br>#ff7f6e</div>
+<div style="background:#e9d3a0;color:#3a0614">Sun-hat straw<br>#e9d3a0</div>
+<div style="background:#5cc8ff;color:#06203a">Diamond 7 blue<br>#5cc8ff</div>
+<div style="background:#fffaf2;color:#3a0614">Reel cream<br>#fffaf2</div>
+</div>
+<div class="type">
+<div class="card"><p style="font-family:Limelight,serif;font-size:40px;color:var(--gold);line-height:1;margin-bottom:8px">Limelight</p><p>Marquee titles, machine names and Elaine's signage. Art deco, old Vegas.</p></div>
+<div class="card"><p class="num" style="font-size:40px;line-height:1;margin-bottom:8px">777,777</p><p>Bungee for numbers, jackpots, win banners and the sevens themselves.</p></div>
+<div class="card"><p style="font-size:30px;font-weight:800;line-height:1.1;margin-bottom:8px">Outfit</p><p>Everything else: menus, chores, Elaine's speech bubbles.</p></div>
+</div>
+<div class="grid" style="margin-top:24px">
+<div class="card"><h3>Motion</h3><p>Chase lights on every topper, reels that over-spin and bounce on landing, coins with real weight and spin. Nothing sits still in the lobby.</p></div>
+<div class="card"><h3>Sound</h3><p>A lounge jazz bed, a cash-register ding on every win, rising slot bells on count-ups, and Elaine's voiced one-liners on big moments.</p></div>
+<div class="card"><h3>Haptics</h3><p>On phones: a light tick as each reel stops, a long rumble for Mega Win and above.</p></div>
+</div>
+</div></section>
+
+<section class="band" id="roadmap"><div class="in">
+<h2>Build in four steps</h2>
+<p class="lede">This page is step one. The next step is a playable prototype of one machine with the allowance, one chore and one mini-game, so we can tune the feel before building the other six.</p>
+<div class="road" id="road"></div>
+<div class="card" style="margin-top:24px">
+<h3>Economy at a glance</h3>
+<p>Starting bank <b class="num">7,777</b> · bets <b class="num">7 / 77 / 777 / 7,777</b> · target return to player about 96% on base machines · shared progressive Grand seeded at <b class="num">777,777</b>. Chips are play money with no cash value and cannot be cashed out.</p>
+</div>
+</div></section>
+
+<footer>Lady Elaine's 7s · made for Mom · game concept, December 2026 · demo reels use boosted odds</footer>
+
+<div class="ov" id="winOv" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+<div class="panel"><div class="big" id="winTitle">Big win</div><div class="amt" id="winAmt">0</div><p id="winQuip" style="margin:12px auto"></p><button class="beg" id="winClose" type="button">Collect</button></div>
+</div>
+
+<div class="ov" id="jpOv" role="dialog" aria-modal="true" aria-labelledby="jpTitle">
+<div class="panel"><div class="big" id="jpTitle">Jackpot</div><h3>The Cookie Jar</h3><p id="jpMsg">Reach into the pig, darling.</p><div class="compacts" id="compacts"></div><button class="beg" id="jpClose" type="button" hidden>Collect</button></div>
+</div>
+
+<div class="ov" id="choreOv" role="dialog" aria-modal="true" aria-labelledby="choreTitle">
+<div class="panel"><div class="big" id="choreTitle" style="font-size:clamp(28px,7vw,44px)">Glue the cookie jar</div><p id="choreMsg">The pig fell off the counter again. Glue 21 pieces back on. Tap to glue.</p><button class="napkin" id="napkin" type="button">Glue</button><div class="bar"><i id="choreBar"></i></div><p class="small" id="choreCount">0 of 21</p><button class="ghost" id="choreQuit" type="button">Give up</button></div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const use=k=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${k}"/></svg>`;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const SYM=[{k:'r7',w:5,n:'Red 7'},{k:'g7',w:3,n:'Gold 7'},{k:'b7',w:1,n:'Diamond 7'},{k:'ch',w:8,n:'Cherry'},{k:'bell',w:7,n:'Bell'},{k:'bar',w:7,n:'Bar'},{k:'lip',w:5,n:'Lipstick'},{k:'mar',w:5,n:'Martini'},{k:'crown',w:1.4,n:'Lady crown'}];
+const PAY={crown:'jp',b7:777,g7:177,r7:77,lip:27,mar:17,bell:12,bar:7,ch:7};
+const SEVENS=['r7','g7','b7'];
+const TOTAL=SYM.reduce((a,s)=>a+s.w,0);
+const pick=()=>{let r=Math.random()*TOTAL;for(const s of SYM){if((r-=s.w)<0)return s.k}return 'ch'};
+const BETS=[7,77,777];
+
+const Q={
+lose:["Uff da. That spin's going in the free box.","I've seen better odds at a yard sale in the rain.","That was a donation. I'll spend it on candy.","Don't look at me like that. I didn't pull the lever.","Spin it like you mean it. Like it's an encore."],
+near:["Two sevens! Uff da, so close.","Oh, that third seven saw you coming and ran.","Almost. Like a jukebox with one bad tube."],
+small:["Cute. That buys me one candy bar.","A win! I'll write it in the family tree.","See? I told you I liked you. Mostly."],
+big:["Turn it up! That's heavy metal money!","That's a double bacon burger with onion rings. Let's eat.","I felt that right through my hat."],
+broke:["Out of chips? The cookie jar needs gluing again.","Broke already? Grab a chore, darling. I've got plenty."],
+lucky:["Lucky Spin! I slipped a candy mini in the machine. Don't tell."],
+jp:["Three pigs! Reach into the cookie jar, sweetheart."]};
+const say=(k,t)=>{const a=Q[k];$('quip').firstChild.textContent=t||a[Math.floor(Math.random()*a.length)]};
+
+/* state */
+let S={bal:7777,bet:1,spins:0,jp:[777,7777,77777,777777]};
+let busy=false;
+const reelsEl=$('reels');
+reelsEl.innerHTML=[0,1,2].map(i=>`<div class="reel" id="r${i}"><div class="strip"></div></div>`).join('');
+const setReel=(i,syms)=>{$('r'+i).querySelector('.strip').innerHTML=syms.map(k=>`<div class="cell">${use(k)}</div>`).join('')};
+const ui=()=>{$('bal').textContent=fmt(S.bal);$('bet').textContent=fmt(BETS[S.bet]);S.jp.forEach((v,i)=>$('jp'+i).textContent=fmt(v));
+ const left=7-(S.spins%7);$('lucky').textContent=left===7?'next spin is a Lucky Spin':`${left} to Lucky Spin`;
+ const broke=S.bal<BETS[0];$('begBtn').hidden=!broke;$('spinBtn').disabled=busy||broke};
+for(let i=0;i<3;i++)setReel(i,[pick(),['r7','g7','b7'][i],pick()]);
+
+let ac;
+const tone=(f,d=.12,t='triangle',v=.08)=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+
+const evalLine=l=>{
+ if(l[0]===l[1]&&l[1]===l[2]){const p=PAY[l[0]];return p==='jp'?{jp:true}:{x:p}}
+ if(l.every(k=>SEVENS.includes(k)))return{x:17};
+ const c=l.filter(k=>k==='ch').length;if(c===2)return{x:2};
+ return{x:0,near:l.filter(k=>SEVENS.includes(k)).length===2};
+};
+const score=r=>r.jp?1e6:r.x;
+
+const coins=n=>{if(reduce)return;for(let i=0;i<n;i++){const c=document.createElement('div');c.className='coin';c.textContent='7';c.style.left=Math.random()*100+'vw';c.style.animationDuration=(1.6+Math.random()*1.8)+'s';c.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),4500)}};
+
+const countUp=(el,to,ms)=>{const t0=performance.now();const f=t=>{const p=Math.min(1,(t-t0)/ms);el.textContent=fmt(to*(1-(1-p)**3));if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+
+const celebrate=(amt,x)=>{
+ const t=x>=77?'Seventastic!':x>=17?'Mega win':'Big win';
+ $('winTitle').textContent=t;$('winQuip').textContent=x>=77?"I need to sit down. Actually, I am sitting down. Keep going.":Q.big[Math.floor(Math.random()*Q.big.length)];
+ $('winOv').classList.add('on');countUp($('winAmt'),amt,x>=77?3500:2200);coins(x>=77?90:x>=17?55:30);
+ if(x>=17)$('machine').classList.add('shake');setTimeout(()=>$('machine').classList.remove('shake'),1300);
+ [523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.25),i*120));
+ $('winClose').focus();
+};
+
+const spin=()=>{
+ const bet=BETS[S.bet];if(busy||S.bal<bet)return;
+ busy=true;S.bal-=bet;S.spins++;S.jp=S.jp.map((v,i)=>v+bet*[.02,.01,.005,.003][i]);$('win').textContent='0';ui();
+ const lucky=S.spins%7===0;
+ let line=[pick(),pick(),pick()],best=evalLine(line);
+ if(lucky){say('lucky');for(let k=0;k<2;k++){const l=[pick(),pick(),pick()],r=evalLine(l);if(score(r)>score(best)){line=l;best=r}}}
+ for(let i=0;i<3;i++){const el=$('r'+i);el.classList.remove('land');setReel(i,Array.from({length:12},pick).concat(Array.from({length:12},pick)));el.classList.add('spinning')}
+ tone(220,.1,'square',.04);
+ line.forEach((k,i)=>setTimeout(()=>{
+  const el=$('r'+i);el.classList.remove('spinning');setReel(i,[pick(),k,pick()]);void el.offsetWidth;el.classList.add('land');tone(330+i*110,.08,'square',.05);
+  if(i===2)setTimeout(()=>finish(line,best,bet),380);
+ },700+i*(lucky?650:420)+(i===2&&best.near?700:0)));
+};
+
+const finish=(line,r,bet)=>{
+ busy=false;
+ if(r.jp){say('jp');openJackpot();ui();return}
+ const amt=bet*r.x;
+ if(amt>0){
+  S.bal+=amt;$('win').textContent=fmt(amt);
+  for(let i=0;i<3;i++)$('r'+i).querySelector('.cell:nth-child(2)').classList.add('hit');
+  if(r.x>=7&&r.x<17&&!reduce){coins(12)}
+  if(r.x>=17)celebrate(amt,r.x);else{say(r.x>=7?'big':'small');tone(880,.2)}
+ }else if(S.bal<BETS[0]){say('broke')}
+ else if(r.near){say('near')}else if(Math.random()<.5)say('lose');
+ if(S.bal<BETS[S.bet])S.bet=Math.max(0,BETS.findLastIndex(b=>b<=S.bal));
+ ui();
+};
+
+$('spinBtn').addEventListener('click',spin);
+$('betBtn').addEventListener('click',()=>{if(busy)return;S.bet=(S.bet+1)%3;ui();tone(440,.06)});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target===document.body){e.preventDefault();spin()}});
+$('winClose').addEventListener('click',()=>{$('winOv').classList.remove('on');$('spinBtn').focus()});
+
+/* jackpot mini-game */
+const openJackpot=()=>{
+ const prizes=[S.jp[0],S.jp[1],777,77,S.jp[0],7,1777].sort(()=>Math.random()-.5);
+ $('jpMsg').textContent="Reach into the pig, darling. One cookie is the jackpot. Don't crumble it.";$('jpClose').hidden=true;
+ const box=$('compacts');box.innerHTML=prizes.map((p,i)=>`<button type="button" data-i="${i}" aria-label="Cookie ${i+1}">7</button>`).join('');
+ $('jpOv').classList.add('on');
+ box.onclick=e=>{const b=e.target.closest('button');if(!b||box.dataset.done)return;box.dataset.done=1;
+  const won=prizes[+b.dataset.i];
+  [...box.children].forEach((c,i)=>{c.textContent=prizes[i]>=1000?fmt(prizes[i]/1000)+'k':fmt(prizes[i]);c.classList.add(c===b?'open':'dud')});
+  if(won===S.jp[1]){S.jp[1]=7777}else if(won===S.jp[0]){S.jp[0]=777}
+  S.bal+=won;coins(won>=1000?70:20);[659,784,988,1318].forEach((f,i)=>setTimeout(()=>tone(f,.3),i*140));
+  $('jpMsg').textContent=won>=1000?`${fmt(won)} chips! Now THAT is a cookie.`:`${fmt(won)}. You picked the store-bought one. Of course you did.`;
+  $('jpClose').hidden=false;$('jpClose').focus();ui()};
+};
+$('jpClose').addEventListener('click',()=>{$('jpOv').classList.remove('on');delete $('compacts').dataset.done;$('spinBtn').focus()});
+
+/* begging chore */
+let folds=0;const NEED=21;
+const choreMsgs=["Line up the snout first.","That piece goes on the ear, darling.","Slower. Glue needs patience. So do I.","Halfway. Don't get excited.","I fixed a whole jukebox once. You can fix a pig.","Almost there. Check under the fridge for the last bit."];
+$('begBtn').addEventListener('click',()=>{folds=0;$('choreBar').style.width='0';$('choreCount').textContent=`0 of ${NEED}`;$('choreMsg').textContent="The pig fell off the counter again. Glue 21 pieces back on. Tap to glue.";$('choreOv').classList.add('on');$('napkin').focus()});
+$('napkin').addEventListener('click',()=>{
+ if(folds>=NEED)return;folds++;tone(300+folds*20,.05,'sine',.05);
+ $('choreBar').style.width=(folds/NEED*100)+'%';$('choreCount').textContent=`${folds} of ${NEED}`;
+ if(folds%4===0)$('choreMsg').textContent=choreMsgs[Math.min(choreMsgs.length-1,folds/4-1)];
+ if(folds===NEED){S.bal+=777;$('choreMsg').textContent="Good as new. 777 chips, and a cookie. Don't make it a habit.";setTimeout(()=>{$('choreOv').classList.remove('on');say('small',"There. Allowance tomorrow, darling. Try to pace yourself.");ui();$('spinBtn').focus()},1200)}
+});
+$('choreQuit').addEventListener('click',()=>{$('choreOv').classList.remove('on');say('broke',"Quitting already? Fine, I'll fix it myself. Again.")});
+
+/* content sections */
+$('world-map').innerHTML=[
+["Yard sales and junk stores","Two bonus games: Yard Sale Saturday and the Junk Store Treasure Hunt, where finds get appraised for chips."],
+["Fixing things","Broken finds can be repaired for more money, and the Grand jackpot is fixing the family jukebox, part by part."],
+["The family Rock-Ola","Elaine's Jukebox, the top machine, plays when you restore it. Her real jukebox inspired it; the game draws its own."],
+["Heavy metal in her 80s","Heavy Metal Mama, a concert machine with amps, a flying guitar symbol and a mosh-pit cascade."],
+["Butterfingers and Hershey's Miniatures","Candy symbols on the reels and a candy dish that refills every 77 minutes. Drawn as generic candy, not the real wrappers."],
+["A double bacon burger, fries and onion rings","The Double Bacon Diner machine and its Bottomless Appetite free spins."],
+["Family trees","The collection album is a family tree: fill branches with relatives to win chips."],
+["Painting scenery","Elaine's Easel, a machine painted like her prairie landscapes."],
+["Pipestone, Minnesota","Pipestone Main Street, the hometown machine: red-stone storefronts, snow and Minnesota nice."],
+["The pig cookie jar","Jackpot symbol, daily allowance jar and the Mini jackpot game."]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+$('quips').innerHTML=[
+["First login","Well, hello! Sit down, I'll get the cookie jar. Then spin."],
+["Big bet","Seven thousand on one spin? That's my kind of crazy. Rock on."],
+["Near miss","Two sevens! Uff da, so close."],
+["Dry spell","Twelve spins and nothing. I've had better luck at a rained-out yard sale."],
+["Mega win","Turn it up! That's heavy metal money!"],
+["Hungry","All this winning made me hungry. Double bacon burger, fries, onion rings. Then candy."],
+["Broke","Out of chips? The cookie jar broke again. Grab the glue."],
+["Back next day","There you are! I filled the cookie jar."],
+["Missed a day","Where were you yesterday? I put you in the family tree as 'missing'."]
+].map(([a,b])=>`<div><b>${a}</b><q>${b}</q></div>`).join('');
+
+$('loopSteps').innerHTML=[
+["Allowance","Each morning Elaine fills the pig cookie jar with chips. Bigger every day you return."],
+["Spin","Pick a machine and a bet. Elaine reacts to everything."],
+["Win","Five tiers of celebration, coin showers, count-ups."],
+["Jackpot","Four mini-games for the Mini, Minor, Major and Grand."],
+["Level up","XP from every bet unlocks the next machine."],
+["Go broke","Beg Elaine. Glue the cookie jar or sort her yard-sale stickers for a few chips."],
+["Tomorrow","Streak, new challenges, a fresh allowance."]
+].map(([h,p],i)=>`<div class="step"><div class="dot">${i+1}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+$('pay').innerHTML=[
+['crown','Pig cookie jar ×3','Jackpot'],['b7','Diamond 7 ×3','777×'],['g7','Gold 7 ×3','177×'],['r7','Red 7 ×3','77×'],
+['lip','Metal guitar ×3','27×'],['any7','Any three 7s','17×'],['mar','Double bacon burger ×3','17×'],['bell','Crunch bar ×3','12×'],['bar','Chocolate mini ×3','7×'],['ch','Cherry ×3','7×'],['ch2','Any two cherries','2×']
+].map(([k,n,x])=>{const s=k==='any7'?use('r7')+use('g7')+use('b7'):k==='ch2'?use('ch')+use('ch'):use(k);return `<div><span class="sy">${s}</span><span>${n}</span><b>${x}</b></div>`}).join('');
+
+const cab=(c1,c2,t,locked)=>`<svg viewBox="0 0 300 170" aria-hidden="true">
+<rect width="300" height="170" fill="${c1}"/><circle cx="150" cy="190" r="150" fill="${c2}" opacity=".25"/>
+<g opacity="${locked?.55:1}"><rect x="85" y="14" width="130" height="150" rx="16" fill="#1a050c" stroke="${c2}" stroke-width="4"/>
+<rect x="95" y="22" width="110" height="34" rx="10" fill="${c1}" stroke="${c2}" stroke-width="2"/>
+<text x="150" y="45" text-anchor="middle" font-family="Limelight,serif" font-size="13" fill="${c2}">${t}</text>
+<rect x="97" y="66" width="106" height="52" rx="6" fill="#fffaf2"/>
+<use href="#s-r7" x="99" y="70" width="34" height="44"/><use href="#s-g7" x="133" y="70" width="34" height="44"/><use href="#s-r7" x="167" y="70" width="34" height="44"/>
+<rect x="120" y="128" width="60" height="22" rx="11" fill="#ff3d8b"/></g>
+${locked?`<g transform="translate(150 92)"><rect x="-20" y="-6" width="40" height="32" rx="6" fill="${c2}"/><path d="M-12 -6v-10a12 12 0 0 1 24 0v10" stroke="${c2}" stroke-width="6" fill="none"/></g>`:''}
+</svg>`;
+$('mach').innerHTML=[
+["Lucky Lady Classic",1,"3 reels, 7 lines","The Cookie Jar pick-'em on any 3 pigs","Chrome, cherries, candy and red 7s. Where every player starts.","#8a0d2e","#ffe39a"],
+["Pipestone Main Street",7,"5×3, 77 lines","Blizzard respins: snow buries the reels, then melts to reveal 7s","Elaine's hometown in Minnesota: red-stone storefronts, a water tower and snow up to the windows.","#a3412c","#fff6e8"],
+["Junk Store Jackpot",17,"5×4, 177 ways","Price-tag multipliers: stickers land on symbols, from 2× to 77×","Aisles of lamps, glassware and mystery boxes. One of them is always a treasure.","#6b4a1a","#ffd84a"],
+["Elaine's Easel",27,"5×3, 77 lines","Brush strokes paint random symbols into wilds","The reels are one of her prairie landscapes, still wet on the canvas.","#2f6f8f","#ffe0a3"],
+["Heavy Metal Mama",37,"7×7 cluster pays","Encore cascades: wins smash and drop, the crowd meter fills","Stage lights, stacked amps and Elaine in the front row in her sun hat.","#1a1a22","#ff3d8b"],
+["Double Bacon Diner",57,"5×5, 777 ways","Bottomless Appetite free spins: every burger adds +1× to the multiplier","A chrome diner where the burgers are stacked as high as the reels.","#c8402a","#ffc72c"],
+["Elaine's Jukebox",77,"7 reels, up to 77,777 ways","Shared progressive Grand: restore the jukebox to win it","The old jukebox she spent hours fixing, glowing, bubbling and turned up to eleven.","#3d2a00","#f6c453"]
+].map(([n,l,r,f,d,c1,c2],i)=>`<article class="mc">${cab(c1,c2,n.length>16?n.split(' ').slice(-2).join(' '):n,i>0)}<div class="bd"><span class="lv ${i?'lock':''}">${i?'Unlocks at level '+l:'Open from level 1'}</span><h3>${n}</h3><p>${d}</p><p><b>${r}</b></p><p class="ft">${f}</p></div></article>`).join('');
+
+$('jps').innerHTML=[
+["Mini","The Cookie Jar","Lift the lid on the yellow pig and pick cookies. One is the jackpot, the rest pay small prizes. Pick the broken piece and Elaine glues the jar back together first.","777"],
+["Minor","Yard Sale Saturday","It's 7 a.m. and you're first in the driveway. Pick seven items from the tables and haggle with a tug-of-war meter. One sticker hides a treasure worth 77×.","7,777"],
+["Major","Junk Store Treasure Hunt","Dig through seven bins at the junk store. Each find is appraised on the spot. Broken finds go to Elaine's workbench: a quick fix-it game multiplies their value.","77,777"],
+["Grand","Fix the Jukebox","The jukebox needs seven parts: tubes, needle, speaker, coin slot and more. Pick the right part from Elaine's toolbox each round. All seven and it roars to life with heavy metal.","777,777"],
+["Bonus","Bottomless Appetite","Three burgers start 7 free spins. Every burger she eats adds +1× to the multiplier; onion rings add more spins. Fries pay instantly.","7 free spins"],
+["Bonus","Elaine's Glow Putt","Three golf-ball scatters send you to her glow-in-the-dark mini-golf course. Seven holes, one putt each: a hole in one pays 7× the prize.","7 holes"]
+].map(([t,n,d,v])=>`<div class="card"><p class="small" style="margin:0">${t} jackpot · seeded at</p><p class="num" style="font-size:34px;line-height:1;margin:4px 0 12px">${v}</p><h3>${n}</h3><p>${d}</p></div>`).join('');
+
+$('tiers').innerHTML=[
+["Win","under 7×","Winning symbols pulse, a quick coin tick, Elaine shrugs: \"Cute.\"",8,"#ffe39a"],
+["Big win","7× to 17×","Topper chase lights speed up, a gold banner drops, a short coin shower, 3 seconds.",25,"#f6c453"],
+["Mega win","17× to 77×","Screen shake, coin fountain from the reels, Elaine stands up and applauds, 5 seconds with a music sting.",50,"#ff8fbd"],
+["Seventastic","77× and up","Full takeover: fireworks shaped like 7s, the counter spins like a reel, Elaine throws confetti, 8 to 10 seconds.",80,"#ff3d8b"],
+["Jackpot","3 pig cookie jars","Lights dim, the pig cookie jar wobbles and its lid pops off, then the mini-game.",100,"#5cc8ff"]
+].map(([n,x,d,m,c])=>`<div class="tier"><div><div class="nm" style="color:${c}">${n}</div><div class="meter"><i style="width:${m}%"></i></div></div><p>${d}</p><div class="x">${x}</div></div>`).join('');
+
+$('chores').innerHTML=`<div class="ch hd"><span>Chore</span><span>What you do</span><span class="t">Time</span><span class="r" style="font-family:inherit;color:inherit">Pays</span></div>`+[
+["Glue the cookie jar","Put the pig back together, one tap per piece. Try it in the demo.","1 min","777"],
+["Sort yard-sale stickers","Sort 77 price stickers by price. Half of them say 25¢.","3 min","1,777"],
+["Unwrap candy minis","Unwrap 77 chocolate minis for her candy dish. You may not eat any. She counts.","2 min","1,077"],
+["Watch her painting dry","77 seconds of a prairie landscape drying. Tap the screen and the timer restarts.","77 sec","777"],
+["Hold the flashlight","Keep your finger on the screen for 2 minutes while she fixes the jukebox. Let go and she drops a screw.","2 min","1,177"],
+["Dust the glassware","Dust 77 pieces of pink depression glass from the junk store. Smudge one and she notices.","3 min","1,777"],
+["Copy the family tree","Copy 40 faded birth dates from old records into the tree. Some are from 1877.","4 min","2,777"],
+["Wash the burger dishes","Scrub the plates from a double bacon burger, fries and onion rings dinner. The ketchup is welded on.","2 min","1,077"]
+].map(([h,p,t,r])=>`<div class="ch"><h3>${h}</h3><p>${p}</p><span class="t">${t}</span><span class="r">${r}</span></div>`).join('');
+
+const week=[7777,8777,9777,11777,14777,17777,77777];
+$('week').innerHTML=week.map((v,i)=>`<div class="day ${i===6?'d7':''}"><div class="col" style="height:${Math.round(30+v/77777*170)}px"></div><b>${v>=10000?fmt(v/1000)+'k':fmt(v)}</b><span>Day ${i+1}</span></div>`).join('');
+
+$('hooks').innerHTML=[
+["Candy dish","Every 77 minutes Elaine drops a candy mini in the dish, worth chips. It holds three, so it pays to check in."],
+["Streak grace","Elaine forgives one missed day a week, with a guilt trip. Miss two and the streak drops back two days, not to zero."],
+["Daily challenges","Three a day, such as \"Hit any 7s five times\" or \"Eat 7 burgers in Double Bacon Diner\". Clear all three for a free cookie jar pick."],
+["Level bar","XP from every chip bet. The bar is always visible and the next machine is always shown, locked, in the lobby."],
+["The family tree","Collect 49 relatives across seven branches, one branch per machine, from wins and junk-store finds. Fill a branch for a big chip prize and a portrait painted in Elaine's style."],
+["Sevens Showdown","A weekly 7-day leaderboard for the biggest single win, ending Sunday at 7 pm, with prize tiers for the top 77."]
+].map(([h,p])=>`<div class="card"><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+$('road').innerHTML=[
+["1 · Concept","Done here",["Game pillars and host","Machine ladder","Mini-games and chores","Art direction"]],
+["2 · Prototype","One playable machine",["Lucky Lady Classic, full reels","Cookie jar allowance and streak","Glue-the-jar chore","Cookie Jar mini-game"]],
+["3 · Ladder","Machines 2 to 4",["XP and unlock lobby","All five win tiers","Yard Sale Saturday","Four more chores"]],
+["4 · Polish","Launch build",["Machines 5 to 7","Voice lines and heavy metal soundtrack","Junk Store and Jukebox games","Family tree, challenges, Showdown"]]
+].map(([h,s,l])=>`<div class="card"><h3>${h}</h3><p class="small">${s}</p><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+/* boot */
+const start=d=>{if(d&&typeof d.bal==='number')S=Object.assign(S,d);ui()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lady Elaine's 7s</title>
+<meta name="description" content="Lady Elaine's 7s: a sassy Vegas slot machine game built around the number 7, hosted by Lady Elaine. Play chips only.">
+<meta name="theme-color" content="#2a0610">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Elaine's 7s">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Limelight&family=Bungee&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a5a"/><stop offset="1" stop-color="#a3001b"/></linearGradient><linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a8"/><stop offset=".5" stop-color="#f6c453"/><stop offset="1" stop-color="#a8700f"/></linearGradient><linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6fbff"/><stop offset=".45" stop-color="#5cc8ff"/><stop offset="1" stop-color="#1450c8"/></linearGradient><linearGradient id="gPink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fbd"/><stop offset="1" stop-color="#c2004f"/></linearGradient><linearGradient id="gHair" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".6" stop-color="#f2c76a"/><stop offset="1" stop-color="#b9822a"/></linearGradient><linearGradient id="gSkin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffdcc0"/><stop offset="1" stop-color="#e9a983"/></linearGradient><linearGradient id="gStraw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e6bf"/><stop offset="1" stop-color="#d2b077"/></linearGradient><linearGradient id="gSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6d1cc"/><stop offset=".55" stop-color="#9c958f"/><stop offset="1" stop-color="#6e6661"/></linearGradient><linearGradient id="gMust" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd84a"/><stop offset=".55" stop-color="#e0a812"/><stop offset="1" stop-color="#9c6c00"/></linearGradient><linearGradient id="gLens" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a0b2a"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient>
+</defs>
+<symbol id="s-r7" viewBox="0 0 100 100"><text x="50" y="84" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="92" fill="url(#gRed)" stroke="#ffd36b" stroke-width="4" paint-order="stroke">7</text></symbol>
+<symbol id="s-g7" viewBox="0 0 100 100"><text x="50" y="84" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="92" fill="url(#gGold)" stroke="#7a2400" stroke-width="4" paint-order="stroke">7</text></symbol>
+<symbol id="s-b7" viewBox="0 0 100 100"><path d="M50 4l10 12-10 12-10-12z" fill="#fff"/><text x="50" y="88" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="84" fill="url(#gBlue)" stroke="#0a2a7a" stroke-width="4" paint-order="stroke">7</text><path d="M78 20l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/></symbol>
+<symbol id="s-cherry" viewBox="0 0 100 100"><path d="M36 60C40 34 52 18 72 10M64 62C62 40 66 24 72 10" stroke="#2f7a1f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M72 10c8 2 16 8 18 16-10 0-16-6-18-16z" fill="#3fa02a"/><circle cx="34" cy="70" r="20" fill="url(#gRed)"/><circle cx="66" cy="72" r="20" fill="url(#gRed)"/><circle cx="28" cy="63" r="5" fill="#fff9"/><circle cx="60" cy="65" r="5" fill="#fff9"/></symbol>
+<symbol id="s-candy" viewBox="0 0 100 100"><g transform="rotate(-24 50 50)"><path d="M10 38l6-4 4 4 4-4 4 4h44l4-4 4 4 4-4 6 4v24l-6 4-4-4-4 4-4-4H28l-4 4-4-4-4 4-6-4z" fill="#ffb21e" stroke="#9c5a00" stroke-width="2.5"/><rect x="28" y="40" width="44" height="20" rx="4" fill="#5a2a0a"/><text x="50" y="55" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="11" fill="#ffd84a">CRUNCH</text><path d="M16 42h8" stroke="#fff8" stroke-width="3" stroke-linecap="round"/></g></symbol>
+<symbol id="s-mini" viewBox="0 0 100 100"><path d="M14 34l8-6 8 6 8-6 8 6v32l-8 6-8-6-8 6-8-6z" fill="#c9ccd2" stroke="#7d828c" stroke-width="2"/><path d="M54 34l8-6 8 6 8-6 8 6v32l-8 6-8-6-8 6-8-6z" fill="#c9ccd2" stroke="#7d828c" stroke-width="2"/><rect x="24" y="30" width="52" height="40" rx="5" fill="#4a2410" stroke="#2a1206" stroke-width="2"/><text x="50" y="56" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="14" fill="#e8c98a">MINI</text><path d="M30 36h22" stroke="#fff5" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="s-guitar" viewBox="0 0 100 100"><rect x="47" y="4" width="8" height="52" fill="#6b3d1e" transform="rotate(28 50 50)"/><path d="M58 4l14 4-4 12-12-4z" fill="#222" transform="rotate(28 50 50)"/><path d="M50 50l-26 40 14-8 12 12 12-12 14 8z" fill="url(#gRed)" stroke="#3a0008" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 66l-6 10 10-4z" fill="#ffd84a"/><circle cx="50" cy="74" r="4" fill="#222"/><path d="M40 62l-8 12" stroke="#fff8" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="s-burger" viewBox="0 0 100 100"><path d="M14 46c0-20 16-32 36-32s36 12 36 32z" fill="#e0a04a" stroke="#8a5212" stroke-width="2"/><g fill="#fff6d6"><ellipse cx="34" cy="28" rx="2.5" ry="1.5"/><ellipse cx="50" cy="22" rx="2.5" ry="1.5"/><ellipse cx="64" cy="30" rx="2.5" ry="1.5"/><ellipse cx="44" cy="36" rx="2.5" ry="1.5"/></g><path d="M10 48q10-6 20 0t20 0 20 0 20 0v6H10z" fill="#c8402a"/><path d="M12 54h76l-6 6H18z" fill="#ffc72c"/><rect x="12" y="58" width="76" height="9" rx="4" fill="#5a2a12"/><path d="M10 68q10-6 20 0t20 0 20 0 20 0v4H10z" fill="#c8402a"/><rect x="12" y="72" width="76" height="9" rx="4" fill="#5a2a12"/><path d="M14 82h72c0 6-6 10-14 10H28c-8 0-14-4-14-10z" fill="#e0a04a" stroke="#8a5212" stroke-width="2"/></symbol>
+<symbol id="s-pig" viewBox="0 0 100 100"><ellipse cx="50" cy="88" rx="34" ry="5" fill="#0003"/><ellipse cx="54" cy="58" rx="36" ry="26" fill="url(#gMust)" stroke="#8a5a00" stroke-width="2"/><path d="M26 46h-14a6 14 0 0 0 0 28h14z" fill="#e0a812" stroke="#8a5a00" stroke-width="2"/><ellipse cx="12" cy="60" rx="5" ry="14" fill="#ffd84a" stroke="#8a5a00" stroke-width="2"/><path d="M30 34c-12 6-12 26-2 34 10-6 12-26 2-34z" fill="#3a2410"/><path d="M28 40c-4 6-4 14-1 20" stroke="#fff6" stroke-width="2" fill="none"/><path d="M34 40c14-6 34-6 52 2" stroke="#8a5a00" stroke-width="2" fill="none"/><path d="M56 34c-2-8 4-14 8-12s4 10-2 12" stroke="#c99a14" stroke-width="4" fill="none"/><g fill="#6b6a2a" stroke="#3a2410"><circle cx="72" cy="58" r="4"/><circle cx="78" cy="64" r="4"/><circle cx="70" cy="66" r="4"/><circle cx="76" cy="72" r="4"/></g><path d="M50 56c6 0 10 8 8 16-4 4-12 2-14-4 0-6 2-12 6-12z" fill="#c8641a"/><ellipse cx="44" cy="48" rx="8" ry="4" fill="#fff8"/></symbol>
+<symbol id="ladyArt" viewBox="0 0 300 360">
+<ellipse cx="150" cy="352" rx="120" ry="8" fill="#0006"/>
+<path d="M34 360c6-58 46-86 116-86s110 28 116 86z" fill="#f9dde3"/>
+<path d="M210 282c30 14 50 40 56 78h-60c4-30 6-56 4-78z" fill="#ecbcc8"/>
+<path d="M34 360c4-30 16-52 34-64l14 64z" fill="#f2cdd6"/>
+<g transform="translate(138 322)">
+<g fill="#ef6f9c"><ellipse rx="10" ry="26" transform="rotate(0)"/><ellipse rx="10" ry="26" transform="rotate(30)"/><ellipse rx="10" ry="26" transform="rotate(60)"/><ellipse rx="10" ry="26" transform="rotate(90)"/><ellipse rx="10" ry="26" transform="rotate(120)"/><ellipse rx="10" ry="26" transform="rotate(150)"/></g>
+<g fill="#f7a1bf"><ellipse rx="6" ry="16" transform="rotate(15)"/><ellipse rx="6" ry="16" transform="rotate(75)"/><ellipse rx="6" ry="16" transform="rotate(135)"/></g>
+<circle r="6" fill="#d94a7c"/></g>
+<ellipse cx="182" cy="342" rx="22" ry="16" fill="#f4a35c" opacity=".9"/><ellipse cx="178" cy="338" rx="12" ry="8" fill="#f8c08a"/>
+<path d="M104 340c-10-10-12-22-6-30 8 6 10 18 6 30zM112 352c-14-2-22-10-22-18 10 0 18 8 22 18z" fill="#7fa7a0"/>
+<rect x="128" y="236" width="44" height="44" rx="6" fill="url(#gSkin)"/>
+<path d="M128 252c14 10 30 10 44 0v-16h-44z" fill="#d48e6b"/>
+<path d="M118 276c10 10 54 10 64 0" stroke="#ecbcc8" stroke-width="5" fill="none"/>
+<path d="M84 132c-10 36-4 70 18 84l12-76zM216 132c10 36 4 70-18 84l-12-76z" fill="url(#gSilver)"/>
+<ellipse cx="150" cy="182" rx="58" ry="70" fill="url(#gSkin)"/>
+<path d="M150 112c32 0 58 32 58 70s-26 70-58 70c20-16 32-42 32-70s-12-54-32-70z" fill="#d9926c" opacity=".4"/>
+<ellipse cx="150" cy="122" rx="62" ry="16" fill="#c98a68" opacity=".55"/>
+<path d="M92 160c-2-22 8-36 20-40 16 10 54 14 82-4 10 10 14 26 14 44-6-16-12-22-18-26-24 8-54 8-78-2-10 6-16 16-20 28z" fill="url(#gSilver)"/>
+<path d="M210 130c-34 4-76 6-108 8-10 6-14 16-12 28 10-12 24-16 38-17 30-2 58-8 82-19z" fill="url(#gSilver)"/>
+<path d="M200 134c-30 6-60 8-90 12M180 138c-24 6-48 8-70 14" stroke="#e8e4e0" stroke-width="2" fill="none" stroke-linecap="round" opacity=".8"/>
+<path d="M106 128c12 6 30 8 46 6M160 132c14-2 28-6 38-12" stroke="#ece8e4" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M95 150c2-10 6-16 10-20M206 150c-2-10-5-16-9-20" stroke="#a8a09a" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="91" cy="188" rx="8" ry="13" fill="#e9a983"/><ellipse cx="209" cy="188" rx="8" ry="13" fill="#e9a983"/>
+<text x="91" y="206" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="13" fill="url(#gGold)" stroke="#7a4a00" stroke-width=".8">7</text>
+<text x="209" y="206" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="13" fill="url(#gGold)" stroke="#7a4a00" stroke-width=".8">7</text>
+<path d="M110 160c8-7 20-8 30-4M162 156c10-6 22-6 32 2" stroke="#6b5a52" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M112 175c6-7 18-7 24 0-6 4-18 4-24 0zM164 175c6-7 18-7 24 0-6 4-18 4-24 0z" fill="#fffaf2"/>
+<circle cx="124" cy="174" r="4.8" fill="#6a3f22"/><circle cx="176" cy="174" r="4.8" fill="#6a3f22"/>
+<circle cx="125.6" cy="172.4" r="1.5" fill="#fff"/><circle cx="177.6" cy="172.4" r="1.5" fill="#fff"/>
+<path d="M111 175c6-8 20-8 26 0M163 175c6-8 20-8 26 0" stroke="#3a2a26" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M114 181c6 3 14 3 20 0M166 181c6 3 14 3 20 0" stroke="#c98a68" stroke-width="2" fill="none" stroke-linecap="round"/>
+<path d="M109 176l-7-2M109 180l-7 3M191 176l7-2M191 180l7 3" stroke="#c07a58" stroke-width="2" stroke-linecap="round"/>
+<path d="M150 170c-4 14-7 22 0 25 3 1 6 0 8-2" stroke="#c07a58" stroke-width="3" fill="none" stroke-linecap="round"/>
+<ellipse cx="114" cy="198" rx="13" ry="8" fill="#ff7a8a" opacity=".45"/><ellipse cx="186" cy="198" rx="13" ry="8" fill="#ff7a8a" opacity=".45"/>
+<path d="M116 210c10 4 58 4 68 0-4 22-18 32-34 32s-30-10-34-32z" fill="#7a1f30"/>
+<path d="M118 211c12 4 52 4 64 0l-2 8c-18 4-42 4-60 0z" fill="#fffaf2"/>
+<path d="M136 234c8 4 20 4 28 0-4-6-24-6-28 0z" fill="#e86b7e"/>
+<path d="M114 208c12 6 60 6 72 0" stroke="#c9566c" stroke-width="4" fill="none" stroke-linecap="round"/>
+<path d="M108 202c-4 6-4 12 0 18M192 202c4 6 4 12 0 18" stroke="#c98a68" stroke-width="2" fill="none" stroke-linecap="round"/>
+<g transform="translate(0 -16)"><ellipse cx="150" cy="128" rx="140" ry="34" fill="url(#gStraw)" transform="rotate(-4 150 128)"/>
+<g fill="none" stroke="#b8935a" stroke-width="1.4" opacity=".6" transform="rotate(-4 150 128)"><ellipse cx="150" cy="128" rx="128" ry="29"/><ellipse cx="150" cy="128" rx="114" ry="25"/><ellipse cx="150" cy="128" rx="100" ry="21"/></g>
+<path d="M12 130c40 30 236 24 276-10" stroke="#9c7a44" stroke-width="3" fill="none" opacity=".5"/>
+<path d="M92 120c-4-44 22-74 58-74s64 28 60 70c-30 12-88 14-118 4z" fill="url(#gStraw)"/>
+<path d="M150 46c34 0 60 26 60 70-8 3-16 5-26 6 6-34-10-64-34-76z" fill="#b8935a" opacity=".35"/>
+<path d="M92 108c34 10 86 10 118-2l1 14c-30 12-88 14-118 4z" fill="#fff3df"/>
+<path d="M210 108c10 2 22 12 22 26-10-4-16-12-20-20" fill="#fff3df"/>
+<g transform="translate(110 108)">
+<circle cx="0" cy="0" r="14" fill="#ff7f6e"/><circle cx="22" cy="-4" r="13" fill="#ff8f78"/><circle cx="-18" cy="6" r="12" fill="#f46a5e"/><circle cx="40" cy="2" r="11" fill="#ff7f6e"/><circle cx="8" cy="12" r="11" fill="#f97564"/>
+<g fill="none" stroke="#c8443a" stroke-width="2" stroke-linecap="round"><path d="M-6 0a6 6 0 1 0 6-6M17-4a5 5 0 1 0 5-5M-22 6a4 4 0 1 0 4-4M36 2a4 4 0 1 0 4-4M4 12a4 4 0 1 0 4-4"/></g>
+<path d="M-30 12c4-8 10-10 14-8M52 6c4 4 4 8 2 12" stroke="#6f9a6a" stroke-width="4" fill="none" stroke-linecap="round"/>
+<text x="60" y="8" font-family="Bungee,Impact,sans-serif" font-size="18" fill="url(#gGold)" stroke="#7a4a00" stroke-width="1">7</text>
+</g>
+</g></symbol>
+<symbol id="s-hat" viewBox="0 0 100 100"><ellipse cx="50" cy="60" rx="47" ry="17" fill="url(#gStraw)" stroke="#9c7a44" stroke-width="2"/><g fill="none" stroke="#b8935a" stroke-width="1.2"><ellipse cx="50" cy="60" rx="38" ry="13"/><ellipse cx="50" cy="60" rx="29" ry="10"/></g><path d="M26 58c-2-26 10-40 24-40s26 14 24 40c-14 6-34 6-48 0z" fill="url(#gStraw)" stroke="#9c7a44" stroke-width="2"/><path d="M26 51c14 5 34 5 48 0l1 8c-14 6-36 6-50 0z" fill="#fff3df"/><circle cx="35" cy="52" r="7.5" fill="#ff7f6e"/><circle cx="46" cy="50" r="6.5" fill="#f46a5e"/><circle cx="28" cy="57" r="5.5" fill="#ff8f78"/><path d="M32 52a3 3 0 1 0 3-3M43 50a3 3 0 1 0 3-3" stroke="#c8443a" stroke-width="1.5" fill="none"/><text x="50" y="94" text-anchor="middle" font-family="Bungee,Impact,sans-serif" font-size="15" fill="#ff3d8b" stroke="#3a0614" stroke-width="3" paint-order="stroke">WILD</text></symbol>
+<symbol id="pigBig" viewBox="0 0 340 260">
+<ellipse cx="180" cy="236" rx="140" ry="14" fill="#0005"/>
+<path d="M90 214h176l-8 22H98z" fill="#b8860b"/>
+<ellipse cx="180" cy="150" rx="124" ry="84" fill="url(#gMust)"/>
+<path d="M180 66c70 0 124 38 124 84s-54 84-124 84c50-14 84-48 84-84s-34-70-84-84z" fill="#9c6c00" opacity=".35"/>
+<path d="M70 112H38a16 38 0 0 0 0 76h32z" fill="#e0a812"/>
+<ellipse cx="38" cy="150" rx="16" ry="38" fill="#ffd84a" stroke="#9c6c00" stroke-width="3"/>
+<ellipse cx="34" cy="138" rx="4" ry="7" fill="#9c6c00"/><ellipse cx="34" cy="162" rx="4" ry="7" fill="#9c6c00"/>
+<path d="M68 188c10 8 20 10 30 8" stroke="#7a5200" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M112 84c-34 14-40 80-8 110 30-16 38-88 8-110z" fill="#3a2410"/>
+<path d="M106 98c-12 16-12 50-2 70" stroke="#fff7" stroke-width="5" fill="none" stroke-linecap="round"/>
+<path d="M120 86c40-18 130-18 172 4-6 10-20 18-30 20-40-10-90-10-130 0-8-6-12-14-12-24z" fill="url(#gMust)" stroke="#9c6c00" stroke-width="3"/>
+<path d="M196 56c-6-20 10-34 22-30s14 22-4 30" stroke="#d9a514" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M150 70c40-10 90-8 120 6" stroke="#fff6" stroke-width="5" fill="none" stroke-linecap="round"/>
+<g fill="#8a8a3a" stroke="#3a2410" stroke-width="2" opacity=".85"><circle cx="186" cy="80" r="8"/><circle cx="202" cy="76" r="8"/><circle cx="218" cy="82" r="8"/><circle cx="234" cy="80" r="8"/></g>
+<g fill="#7a7a30" stroke="#2a1a08" stroke-width="2.5"><circle cx="252" cy="140" r="10"/><circle cx="270" cy="150" r="10"/><circle cx="256" cy="160" r="10"/><circle cx="274" cy="170" r="10"/><circle cx="260" cy="180" r="10"/><circle cx="278" cy="130" r="9"/></g>
+<path d="M196 134c22-8 34 20 26 42-14 18-46 12-50-8-4-16 10-30 24-34z" fill="#e8a04a" stroke="#6b3d1e" stroke-width="3"/>
+<path d="M200 140c-6 16-4 30 6 40" stroke="#a3411c" stroke-width="10" fill="none" stroke-linecap="round"/>
+<path d="M170 138c10-12 30-12 40-6-10 8-28 10-40 6z" fill="#3a3a1a"/>
+<path d="M300 140c18-6 22 10 12 14s-10-12 4-14" stroke="#c99a14" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+<ellipse cx="150" cy="104" rx="26" ry="8" fill="#fff8" transform="rotate(-10 150 104)"/>
+
+</symbol>
+</svg>
+
+<div id="app">
+<header class="top">
+  <button class="icon" id="homeBtn" type="button" aria-label="Back to the lobby" hidden>&lsaquo;</button>
+  <div class="credits" aria-label="Credits"><span class="chip" aria-hidden="true">7</span><b id="credits">0</b></div>
+  <div class="lvl"><b id="lvl">Level 1</b><div class="xp"><i id="xpBar"></i></div></div>
+  <button class="jar" id="jarBtn" type="button" aria-label="Cookie jar allowance"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#s-pig"/></svg><span id="jarTime">Ready</span></button>
+  <button class="icon" id="menuBtn" type="button" aria-label="Menu">&#9776;</button>
+</header>
+
+<main>
+  <section class="screen" id="lobby">
+    <h1 class="logo">Lady Elaine's <b>7s</b></h1>
+    <div class="host lobby-host"><svg viewBox="30 10 240 300" aria-hidden="true"><use href="#ladyArt"/></svg><div class="bubble" id="lobbyQuip" aria-live="polite">Well, hello, darling.</div></div>
+    <div class="machines" id="machList"></div>
+    <p class="lobby-foot">Play chips only. No real money, no cash value. <a href="concept/">See the concept art</a></p>
+  </section>
+
+  <section class="screen" id="game" hidden>
+    <div class="host" id="host"><svg viewBox="30 10 240 300" aria-hidden="true"><use href="#ladyArt"/></svg><div class="bubble" id="quip" aria-live="polite">Pull up a stool, darling.</div></div>
+    <div class="cab" id="cab">
+      <div class="topper">
+        <h2>Lucky Lady Classic</h2>
+        <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="jps" id="jps"></div>
+      </div>
+      <div class="reelbox">
+        <div class="reels" id="reels"></div>
+        <svg class="lines" id="lines" viewBox="0 0 300 300" aria-hidden="true"></svg>
+      </div>
+      <div class="lcd"><div class="w">Win<b id="win">0</b></div><div class="m" id="msg" aria-live="polite">Every 7th spin is a Lucky Spin</div><button class="small-btn" id="paysBtn" type="button">Pays</button></div>
+      <div class="controls">
+        <div class="bet"><button id="betDown" type="button" aria-label="Lower bet">&minus;</button><div>Bet<b id="bet">77</b></div><button id="betUp" type="button" aria-label="Raise bet">+</button></div>
+        <button class="small-btn" id="autoBtn" type="button" aria-pressed="false">Auto</button>
+        <button class="spin" id="spinBtn" type="button">Spin</button>
+        <button class="beg" id="begBtn" type="button" hidden>Beg Elaine</button>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal" id="modal" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="celebrate" id="celebrate" hidden><div class="ctitle" id="cTitle"></div><div class="camt" id="cAmt"></div><div class="cquip" id="cQuip"></div><p class="tap">Tap to collect</p></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="logic.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
