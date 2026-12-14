@@ -99,19 +99,42 @@ G.fresh = fresh; G.msFresh = msFresh;
 // it, and at start-up the game asks for it back and uses whichever copy is newer.
 const LAUNCHER = 'https://mikerosoftgames.pages.dev', GAME_ID = 'ladyelainesevens';
 const framed = (() => { try { return window.parent !== window; } catch (e) { return true; } })();
+// Until the launcher has answered, nothing is saved: a blank start-up state must never overwrite
+// the launcher's good copy.
+let relayed = !framed, savePending = false;
+const bootSavedAt = S.savedAt || 0;
 G.save = () => {
+  if (!relayed) { savePending = true; return; }
   S.savedAt = Date.now();
   const json = JSON.stringify(S);
   try { localStorage.setItem(KEY, json); } catch (e) { }
   if (framed) try { window.parent.postMessage({ type: 'mikerosoft:save', game: GAME_ID, data: json }, LAUNCHER); } catch (e) { }
 };
+G.relayDone = () => { if (relayed) return; relayed = true; if (savePending) G.save(); };
 G.launcherSave = new Promise(res => {
   if (!framed) { res(null); return; }
-  const done = v => { clearTimeout(t); removeEventListener('message', on); res(v); };
-  const on = e => { if (e.origin === LAUNCHER && e.data && e.data.type === 'mikerosoft:data' && e.data.game === GAME_ID) done(typeof e.data.data === 'string' ? e.data.data : null); };
-  const t = setTimeout(() => done(null), 1200);
+  let settled = false;
+  const fromLauncher = e => e.origin === LAUNCHER && e.data && e.data.type === 'mikerosoft:data' && e.data.game === GAME_ID;
+  const on = e => {
+    if (!fromLauncher(e)) return;
+    removeEventListener('message', on);
+    const json = typeof e.data.data === 'string' ? e.data.data : null;
+    if (!settled) { settled = true; clearTimeout(t); res(json); return; }
+    // A slow answer, after the game already started without it: if it holds a newer save than the
+    // one this frame started with, restore it and start again.
+    const s = json && parseSave(json);
+    if (s && (s.savedAt || 0) > bootSavedAt) {
+      // The launcher may have stored the blank start-up state meanwhile: give it the good one back, marked newest.
+      s.savedAt = Date.now(); const good = JSON.stringify(s);
+      try { localStorage.setItem(KEY, good); } catch (err) { }
+      try { window.parent.postMessage({ type: 'mikerosoft:save', game: GAME_ID, data: good }, LAUNCHER); } catch (err) { }
+      relayed = false; // nothing more from this page
+      location.reload();
+    }
+  };
+  const t = setTimeout(() => { settled = true; res(null); }, 3000);
   addEventListener('message', on);
-  try { window.parent.postMessage({ type: 'mikerosoft:load', game: GAME_ID }, LAUNCHER); } catch (e) { done(null); }
+  try { window.parent.postMessage({ type: 'mikerosoft:load', game: GAME_ID }, LAUNCHER); } catch (e) { settled = true; clearTimeout(t); res(null); }
 });
 // Use the launcher's copy when it is newer than the one this frame has.
 G.adoptSave = json => {

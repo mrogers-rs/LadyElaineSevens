@@ -128,7 +128,7 @@ const kick = () => { Snd.audio(); Snd.music.play(G.screen === 'game' ? G.THEMES[
 
 // ---------- boot ----------
 G.sizeFx(); renderLobby(); G.updateTop();
-G.launcherSave.then(json => { if (G.adoptSave(json)) { G.resetShown(G.S.credits); renderLobby(); G.updateTop(); } boot(); });
+G.launcherSave.then(json => { if (G.adoptSave(json)) { G.resetShown(G.S.credits); renderLobby(); G.updateTop(); } G.relayDone(); boot(); });
 function boot() {
 G.weekShowdown();
 const hour = new Date().getHours();
