@@ -81,6 +81,7 @@ function showMenu() {
       <button class="cta ghost" id="mRich" type="button">Richest players</button>
       <button class="cta ghost" id="mName" type="button">Name: ${esc(S.name || 'none')}</button>
       <button class="cta ghost" id="mBeg" type="button">Elaine's chores</button>
+      <button class="cta ghost" id="mRestore" type="button">Restore my player</button>
     </div>
     <p class="muted">Spins: ${fmt(totalSpins)} · Jackpots: ${fmt(S.jackpots)} · Biggest win: ${fmt(S.biggest)}</p>
     <p class="muted">Elaine's next chore break: ${(() => { const left = Math.max(0, G.NAG_MS - (S.playMs || 0)); return left < 60000 ? 'any minute now' : 'in about ' + Math.ceil(left / 60000) + ' min of play'; })()}</p>
@@ -92,7 +93,7 @@ function showMenu() {
   $('mMusic').onclick = () => { S.music = !S.music; Snd.music.on = S.music; G.save(); $('mMusic').textContent = 'Music: ' + (S.music ? 'on' : 'off'); };
   $('mVoice').onclick = () => { S.voice = !S.voice; G.save(); $('mVoice').textContent = "Elaine's voice: " + (S.voice ? 'on' : 'off'); if (S.voice) Snd.speak("Hello, darling. Now you can hear me nag."); else window.speechSynthesis && speechSynthesis.cancel(); };
   if (inGame) { $('mPays').onclick = G.showPays; $('mLobby').onclick = () => { G.closeModal(); goLobby(); }; }
-  $('mJar').onclick = G.showAllowance; $('mChal').onclick = G.showChallenges; $('mTree').onclick = G.showTree; $('mSd').onclick = G.showShowdown; $('mRich').onclick = G.showRich; $('mName').onclick = () => G.askName(null, true); $('mBeg').onclick = G.chores;
+  $('mJar').onclick = G.showAllowance; $('mChal').onclick = G.showChallenges; $('mTree').onclick = G.showTree; $('mSd').onclick = G.showShowdown; $('mRich').onclick = G.showRich; $('mName').onclick = () => G.askName(null, true); $('mBeg').onclick = G.chores; $('mRestore').onclick = G.restorePlayer;
   let armed = false;
   $('mReset').onclick = () => {
     if (!armed) { armed = true; $('mReset').textContent = 'Tap again to erase all progress'; return; }

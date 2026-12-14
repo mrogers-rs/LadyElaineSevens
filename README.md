@@ -90,6 +90,8 @@ tools/sim.js       Payout simulator
 functions/api/leaderboard.js  Leaderboard API (Cloudflare Pages Function, D1 database bound as DB)
 ```
 
+**Restoring a player on a phone** (Menu, Restore my player): make a one-time code for the player's board entry in the `restore_codes` table (code, player_id, created in ms; it lasts 7 days and works once), for example `INSERT INTO restore_codes (code, player_id, created) VALUES ('K7QX4M', '<players.id>', <now in ms>)`. The phone gets that player's id, name, chips, level and play time.
+
 The leaderboard uses the D1 database `ladyelainesevens-scores` (table `players`: id, name, credits, level, updated, played, where played is total play time in ms), bound to the Pages project as `DB` in its settings.
 
 No build step. Open `public/index.html` in a browser to play locally.

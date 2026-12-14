@@ -243,5 +243,31 @@ G.showRich = async () => {
   const lb = await G.lbSync(true) || await fetch(API + '?id=' + encodeURIComponent(G.S.pid || '')).then(r => r.ok ? r.json() : null).catch(() => null);
   if ($('rName')) draw(lb, lb ? '' : "Can't reach the big board right now. Try again in a bit.");
 };
+// ---------- restore a player with a one-time code ----------
+G.restorePlayer = () => {
+  G.openModal(`<h2>Restore my player</h2>
+    ${G.host("Lost your player on this phone? Type the restore code and I'll bring your chips and level back, darling.")}
+    <form id="rsForm" class="nameform" autocomplete="off"><input id="rsCode" maxlength="12" placeholder="Restore code" aria-label="Restore code" autocapitalize="characters" enterkeyhint="go">
+    <p class="muted" id="rsMsg">This replaces the player on this phone.</p>
+    <button class="cta gold" type="submit">Restore</button></form>
+    <button class="cta ghost" id="mClose" type="button">Never mind</button>`, 'Restore my player');
+  $('mClose').onclick = G.closeModal;
+  setTimeout(() => $('rsCode') && $('rsCode').focus(), 80);
+  $('rsForm').onsubmit = async e => {
+    e.preventDefault();
+    const code = $('rsCode').value.trim(); if (!code) return;
+    $('rsMsg').textContent = 'Checking…';
+    let r = null;
+    try { const res = await fetch('api/restore', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code }) }); r = await res.json(); } catch (err) { r = { error: "Can't reach the casino right now. Try again in a bit." }; }
+    if (!r || r.error || !r.id) { $('rsMsg').textContent = (r && r.error) || 'That code is not right.'; Snd.sfx.wrong(); return; }
+    const S = G.S;
+    S.pid = r.id; S.name = r.name; S.credits = r.credits; S.level = Math.max(1, r.level); S.xp = 0; S.welcomed = true;
+    S.totalMs = Math.max(S.totalMs || 0, r.played || 0);
+    G.resetShown(S.credits); G.save(); G.lbSync(true); G.updateTop(); G.refresh && G.refresh();
+    Snd.sfx.bells(); G.closeModal();
+    G.say('greet', `Welcome back, ${r.name}! I kept your chips warm.`);
+    if (G.screen === 'lobby' && G.renderDaily) G.renderDaily();
+  };
+};
 G.richRank = () => G.lb && G.lb.me ? G.lb.me.rank : 0;
 })();
