@@ -13,7 +13,7 @@ const reelEl = r => $('reel' + r);
 const cellEl = (r, row) => reelEl(r).firstChild.children[row];
 const cellsHtml = syms => syms.map(k => `<div class="cell">${G.use(k)}</div>`).join('');
 const LINE_COLORS = ['#ff3d8b', '#f6c453', '#7fd3ff', '#7ee08a', '#ff9f43', '#c58bff', '#ffffff'];
-const scatterSyms = () => [m.jpSym, m.golf && 'golf', m.free && 'burger', m.sky && m.sky.sym].filter(Boolean);
+const scatterSyms = () => [m.jpSym, m.golf && 'golf', m.free && 'burger', m.sky && m.sky.sym, m.pick && m.pick.sym].filter(Boolean);
 let giftQ = 0, giftFrom = '';
 // Free spins earned in mini-games; they start once the current spin (and any running bonus) is done.
 G.addFree = (n, from) => { if (n > 0) { giftQ += n; giftFrom = from || giftFrom; } };
@@ -120,6 +120,7 @@ function hud() {
   let html = '';
   if (bonus) html = `<div class="free"><b>${BONUS_NAME[bonus.kind]}</b><span>${bonus.left} spin${bonus.left === 1 ? '' : 's'} left</span><span class="mult">${bonus.kind === 'gift' ? 'pays 125%' : 'x' + bonus.mult}</span><span>Won ${G.short(bonus.total)}</span></div>`;
   else if (giftQ) html = `<div class="tip">${giftQ} free spins waiting</div>`;
+  else if (m.pick) html = `<div class="tip">Toy chests on reels 2, 3 and 4 open Nanny's Toy Chest · Teddy is wild · watch for Nanny's Nudge</div>`;
   else if (m.sky) html = `<div class="tip">Rainbow 7s on reels 2 and 3 rain 7s from the sky · Super 7 is wild</div>`;
   else if (m.parts) {
     const n = G.S.parts[bi] || 0;
@@ -165,10 +166,11 @@ function showWins(o) {
   o.wins.forEach(w => markCells(w.cells));
   if (o.jackpot) markCells(o.pigCells);
   if (o.skyHit) markCells(o.skyCells);
+  if (o.pickHit) markCells(o.pickCells);
   if (o.putt) markCells(o.golfCells);
   if (o.freeTrigger || o.retrigger) markCells(o.burgerCells);
   if (o.parts) markCells(o.partCells);
-  if (o.wins.length || o.jackpot || o.putt || o.freeTrigger || o.skyHit) $('reels').classList.add('dim');
+  if (o.wins.length || o.jackpot || o.putt || o.freeTrigger || o.skyHit || o.pickHit) $('reels').classList.add('dim');
   if (m.type !== 'lines') return;
   const shown = o.wins.slice().sort((a, b) => b.win - a.win).slice(0, 12);
   o.wins.forEach(w => { const t = document.querySelector(`.tabs i[data-l="${w.line}"]`); if (t) t.classList.add('on'); });
@@ -291,6 +293,39 @@ async function sophieRun(o, filler) {
   dog.remove();
 }
 
+// Nanny's Nudge: Nanny (Lady Elaine) flies in and pushes one reel a notch, to a real winning position.
+function shiftReel(r, fin, dir) {
+  const reel = reelEl(r), strip = reel.firstChild, ch = reel.clientHeight / fin.length, before = cur[r];
+  reel.style.setProperty('--ch', ch + 'px');
+  if (G.reduce) { paint(r, fin); return Promise.resolve(); }
+  // dir +1: the reel steps forward and its symbols move up one cell; dir -1: they move down.
+  strip.innerHTML = cellsHtml(dir > 0 ? before.concat(fin.slice(-1)) : [fin[0]].concat(before));
+  const from = dir > 0 ? 0 : -ch, to = dir > 0 ? -ch : 0;
+  return strip.animate([{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }], { duration: 480, easing: 'cubic-bezier(.3,1.5,.5,1)' }).finished.then(() => paint(r, fin));
+}
+async function nannyNudge(o) {
+  const { reel: r, dir } = o.nudge, box = $('reelbox'), W = box.clientWidth, H = box.clientHeight;
+  const fin = L.windowAt(m, o.stops, o.heights)[r];
+  G.say('toychest', pick2(['Hold on, darling. Let Nanny give that a little nudge.', 'A little push never hurt anybody.', 'Watch this. Nanny magic.', "That reel was lazy. I fixed it."]));
+  $('msg').textContent = "Nanny's Nudge!";
+  const fly = document.createElement('div'); fly.className = 'nannyfly';
+  fly.innerHTML = '<svg viewBox="30 10 240 300" aria-hidden="true"><use href="#ladyArt"/></svg><i></i>';
+  const fw = Math.max(60, Math.min(130, W * 0.24)), fh = fw * 300 / 240, colW = W / m.reels;
+  fly.style.width = fw + 'px'; box.appendChild(fly);
+  const x = r * colW + colW / 2 - fw / 2, y = dir > 0 ? H - fh * 0.5 : -fh * 0.5; // push up from below, or down from above
+  const at = (px, py, rot = 0) => `translate(${px}px,${py}px) rotate(${rot}deg)`;
+  Snd.sfx.whoosh();
+  if (!G.reduce) await fly.animate([{ transform: at(-fw, -fh, -25) }, { transform: at(x, y, 0) }], { duration: 750, easing: 'cubic-bezier(.2,.8,.3,1)' }).finished;
+  fly.style.transform = at(x, y);
+  if (!G.reduce) fly.animate([{ transform: at(x, y) }, { transform: at(x, y - dir * 18, dir * 6) }, { transform: at(x, y) }], { duration: 420 });
+  reelEl(r).classList.add('pawed'); Snd.sfx.boing(); G.buzz(20);
+  await shiftReel(r, fin, dir);
+  reelEl(r).classList.remove('pawed');
+  await G.sleep(G.reduce ? 100 : 300);
+  if (!G.reduce) await fly.animate([{ transform: at(x, y) }, { transform: at(W + fw, -fh, 25) }], { duration: 650, easing: 'ease-in' }).finished;
+  fly.remove();
+}
+
 // Roshi the dwarf German Shepherd dashes onto the machine before his bonus.
 async function roshiRun() {
   const box = $('reelbox'), W = box.clientWidth, H = box.clientHeight;
@@ -341,11 +376,11 @@ async function spin() {
   G.refresh(); Snd.sfx.spin();
 
   // Land the reels on what the strips really show; features change cells afterwards.
-  const landing = o.before ? o.before.map(c => c.slice()) : m.type === 'cluster' ? o.grid : L.windowAt(m, o.stops, o.heights);
+  const landing = o.before ? o.before.map(c => c.slice()) : o.nudge ? o.nudge.before.map(c => c.slice()) : m.type === 'cluster' ? o.grid : L.windowAt(m, o.stops, o.heights);
   const n = m.reels, base = G.reduce ? 250 : (n >= 7 ? 550 : 650), gap = G.reduce ? 40 : (n >= 7 ? 160 : n === 5 ? 220 : 300);
   const durs = Array.from({ length: n }, (_, r) => base + r * gap);
   let teaseReel = -1;
-  if (m.type !== 'cluster' && !G.reduce && !o.sophie) {
+  if (m.type !== 'cluster' && !G.reduce && !o.sophie && !o.nudge) {
     for (const sym of scatterSyms()) {
       const rs = reelsWith(sym); if (rs.length < 2) continue;
       if (rs.slice(0, -1).every(r => landing[r].includes(sym))) { teaseReel = rs[rs.length - 1]; break; }
@@ -365,6 +400,7 @@ async function spin() {
   await Promise.all(stops);
   if (teaseReel >= 0) reelEl(teaseReel).classList.remove('tease');
   cur = landing.map(c => c.slice());
+  if (o.nudge) { await nannyNudge(o); cur = L.windowAt(m, o.stops, o.heights).map(c => c.slice()); }
   if (o.sophie) { await sophieRun(o, filler); cur = (m.type === 'cluster' ? o.grid : L.windowAt(m, o.stops, o.heights)).map(c => c.slice()); }
   if (m.type !== 'cluster') { ms().stops = o.stops; if (o.heights) ms().heights = o.heights; }
 
@@ -405,6 +441,16 @@ async function spin() {
     G.addFree(5, 'Glow Putt');
     G.event('bonus', 1);
   }
+  // Nanny's Toy Chest
+  if (o.pickHit) {
+    G.say('toychest', "Toy chests! Come pick out some toys, darling."); Snd.sfx.bells(); $('cab').classList.add('hot');
+    await G.sleep(1400);
+    const won = await G.MINI.toychest(bet);
+    $('cab').classList.remove('hot');
+    await G.award(won, bet, "Nanny's Toy Chest");
+    G.addFree(m.pick.spins, "Nanny's Toy Chest");
+    G.event('bonus', 1);
+  }
   // 7s From the Sky (Nanny's)
   if (o.skyHit) {
     G.say('nanny', 'Rainbow 7s! Look up, darling. Catch them!'); Snd.sfx.bells(); $('cab').classList.add('hot');
@@ -430,7 +476,7 @@ async function spin() {
       $('win').textContent = fmt(o.total);
       if (Math.random() < 1 / 40) G.treeDrop();
     }
-  } else if (!o.jackpot && !o.putt && !o.skyHit && !bonus) {
+  } else if (!o.jackpot && !o.putt && !o.skyHit && !o.pickHit && !bonus) {
     $('msg').textContent = ms().spins % 7 === 6 ? 'Next spin is a Lucky Spin' : `${7 - (ms().spins % 7)} spins to a Lucky Spin`;
     if (o.near) G.say('near'); else if (Math.random() < 0.25) G.say('lose');
   }
@@ -451,7 +497,7 @@ async function spin() {
     G.event('bonus', 1);
   }
   // Let the winning board and Elaine's line sink in before the next spin.
-  if (o.total > 0 || o.jackpot || o.putt || o.skyHit) { G.refresh(); await G.sleep(G.reduce ? 300 : 1000); }
+  if (o.total > 0 || o.jackpot || o.putt || o.skyHit || o.pickHit) { G.refresh(); await G.sleep(G.reduce ? 300 : 1000); }
   busy = false;
   const minBet = G.BETS[G.betsFor(id).lo];
   if (!bonus && S.credits < minBet) { auto = false; G.say('broke'); }
@@ -507,7 +553,7 @@ G.showPays = () => {
   const bet = betAmt(), unit = bet * m.scale / m.D;
   const val = mult => G.short(Math.round(mult * unit));
   const keys = Object.keys(m.pays);
-  const counts = m.type === 'cluster' ? [4, 6, 8, 12] : m.reels === 3 ? [1, 2, 3].filter(c => c === 3 || Object.values(m.pays).some(t => t[c])) : [3, 4];
+  const counts = m.type === 'cluster' ? [4, 6, 8, 12] : m.reels === 3 ? [1, 2, 3].filter(c => c === 3 || Object.values(m.pays).some(t => t[c])) : m.reels === 5 ? [3, 4, 5] : [3, 4];
   const head = `<div class="ph"><span></span><span>Symbol</span>${counts.map(c => `<b>${m.type === 'cluster' ? c + (c === 12 ? '+' : '') : c + 'x'}</b>`).join('')}</div>`;
   const rows = keys.map(k => `<div><span class="sy">${G.use(k)}</span><span>${L.NAMES[k]}</span>${counts.map(c => `<b>${m.pays[k][c] ? val(m.pays[k][c]) : '-'}</b>`).join('')}</div>`).join('');
   const mixes = (m.mixes || []).map(mx => `<div><span class="sy">${G.use(mx.icon)}</span><span>${mx.name}</span>${counts.map(c => `<b>${mx.pays[c] ? val(mx.pays[c]) : '-'}</b>`).join('')}</div>`).join('');

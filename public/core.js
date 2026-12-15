@@ -18,6 +18,7 @@ G.BET_LEVEL = [1, 1, 3, 7, 27];
 G.ALLOWANCE = [7777, 8777, 9777, 11777, 14777, 17777, 77777];
 G.THEMES = {
   classic:   { a: '#ff3d8b', b: '#7a0d34', bg: '#2a0610', music: 'lounge' },
+  toychest:  { a: '#3da0ff', b: '#1a3a8a', bg: '#0c1630', music: 'boogie' },
   simple:    { a: '#e8e8ee', b: '#8a1020', bg: '#120a14', music: 'lounge' },
   nanny:     { a: '#c58bff', b: '#3a1060', bg: '#1a0a2a', music: 'lounge' },
   pipestone: { a: '#e0674a', b: '#5a1a0e', bg: '#16243a', music: 'winter' },
@@ -46,6 +47,7 @@ G.LINES = {
   level: ["Level up! I'm adding you to the family tree.", "Look at you climbing. Like me on a junk-store ladder."],
   auto: ["Auto spin? Fine, I'll do the work. As usual."],
   classic: ["Lucky Lady Classic. Chrome, cherries and me.", "The original. Like me."],
+  toychest: ["Nanny's Toy Chest! Everybody gets a toy. Well, the winners do.", "Play dough, toy cars, the little peg people. I kept them all, darling.", "If a reel gets stubborn, Nanny gives it a nudge."],
   simple: ["Elaine's Simple 7s. Like the machines in the old days. No wilds, no nonsense.", "Bars, cherries and sevens. That's all a lady needs.", "One cherry pays. I'm generous like that."],
   nanny: ["Nanny's Only 7s. No cherries, no nonsense.", "Sevens, sevens, sevens. Just how Nanny likes it.", "Two rainbow 7s and it starts raining sevens."],
   roshi: ["Roshi! Who's a good little shepherd? Show them your toys!", "Roshi's here! He wants to share his toy box. Pick three.", "Uh oh, Roshi dumped out his toys again. Some of these are worth a fortune."],
@@ -57,7 +59,7 @@ G.LINES = {
   diner: ["Double bacon, fries, onion rings. And a shake. I'm hungry.", "Don't judge my appetite. Judge your spins.", "Bottomless Appetite, darling. That's me."],
   jukebox: ["I fixed this jukebox myself. Hours and hours.", "Find the parts and I'll make it sing.", "Play something loud, darling."],
 };
-const SPOKEN = new Set(['greet', 'big', 'mega', 'seven', 'pigs', 'broke', 'level', 'classic', 'simple', 'nanny', 'sophie', 'roshi', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox']);
+const SPOKEN = new Set(['greet', 'big', 'mega', 'seven', 'pigs', 'broke', 'level', 'classic', 'toychest', 'simple', 'nanny', 'sophie', 'roshi', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox']);
 let lastLine = '';
 G.say = (kind, text, el) => {
   const t = text || (() => { let l, a = G.LINES[kind] || G.LINES.greet; do { l = pick(a); } while (l === lastLine && a.length > 1); return l; })();

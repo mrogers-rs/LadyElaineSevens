@@ -6,13 +6,14 @@ Live at **https://ladyelainesevens.pages.dev/**. The concept art and game design
 
 Play chips only: no real money, no purchases, no cash value.
 
-## The nine machines
+## The ten machines
 
-Every machine has at most 4 reels.
+Every machine has at most 4 reels, except Nanny's Toy Chest (5).
 
 | Machine | Unlocks | Layout | Special |
 |---|---|---|---|
 | Nanny's Only 7s | level 1 | 4x3, 27 lines | Nothing but 7s. **Super 7** is wild. Rainbow 7s on reels 2 and 3 start **7s From the Sky**: 7s fall fast, tap them for free spins |
+| Nanny's Toy Chest | level 2 | 5x3, 25 lines | Toys on the reels (play dough, toy cars, peg people, toy tools, race track), teddy bear wild. Toy chests on reels 2 to 4 open **Nanny's Toy Chest**: pick 4 of 12 toys, then 5 free spins. **Nanny's Nudge**: Nanny (Lady Elaine) sometimes flies in and pushes a reel one notch to a real winning position |
 | Lucky Lady Classic | level 1 | 3x3, 7 lines | Hat wild on the middle reel |
 | Elaine's Simple 7s | level 2 | 3x3, 5 lines | Old school: BARs, red, white and blue 7s, blanks, no wilds; one cherry pays, BARs and 7s pay in any mix |
 | Pipestone Main Street | level 7 | 4x3, 27 lines | Blizzards melt snowed cells into matches; glow golf balls on reels 1 to 3 start **Glow Putt** (7 holes of blacklight mini golf) |

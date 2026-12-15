@@ -15,6 +15,7 @@
     fries: 'Fries', rings: 'Onion rings', shake: 'Milkshake',
     record: 'Record', mic: 'Microphone', note: 'Music note', wrench: 'Jukebox part',
     pk7: 'Pink 7', e7: 'Green 7', p7: 'Purple 7', d77: 'Double 77', t777: 'Triple 777', super7: 'Super 7', rb7: 'Rainbow 7', jp7: 'Jackpot 7',
+    dough: 'Tub of play dough', car: 'Toy car', people: 'Little peg people', tools: 'Toy tool set', track: 'Race-car track', chest: "Nanny's toy chest", bear: 'Teddy bear',
     bar1: 'Single BAR', bar2: 'Double BAR', bar3: 'Triple BAR', w7: 'White 7', bl7: 'Blue 7', blank: 'Blank',
   };
 
@@ -118,6 +119,19 @@
     sky: { sym: 'rb7', ev: 18 },
     feature: 'Nothing but sevens. Super 7 is wild on the middle reels. Rainbow 7s on reels 2 and 3 start 7s From the Sky: tap falling 7s to win free spins. Jackpot 7s on the outside reels open the Cookie Jar.',
   };
+  // 2b. Nanny's Toy Chest: 5x3, 25 lines. Teddy bear wild, toy chests start the Toy Chest pick, Nanny nudges reels to a win.
+  const p345 = (a, b, c) => ({ 3: a, 4: b, 5: c });
+  M.toychest = {
+    id: 'toychest', name: "Nanny's Toy Chest", lvl: 2, type: 'lines', reels: 5, rows: 3, minBet: 0, D: 25, wild: 'bear',
+    lines: genLines(5, 3, 25),
+    makeup: [0, 1, 2, 3, 4].map(r => Object.assign({ dough: 8, car: 7, people: 6, tools: 5, track: 4, r7: 2 },
+      on(r, [1, 2, 3], { bear: 2, chest: 2 }), on(r, [0, 4], { pig: 1 }))),
+    seed: 2468,
+    pays: { r7: p345(25, 120, 600), track: p345(10, 40, 150), tools: p345(8, 25, 100), people: p345(6, 18, 70), car: p345(5, 14, 50), dough: p345(4, 10, 35) },
+    pick: { sym: 'chest', ev: 20, game: 'toychest', spins: 5 },
+    nudge: { p: 0.12 },
+    feature: "Toys on every reel and the teddy bear is wild. A toy chest on reels 2, 3 and 4 opens Nanny's Toy Chest: pick 4 toys for prizes, then 5 free spins. Now and then Nanny flies in and nudges a reel to a win.",
+  };
   // 3. Pipestone Main Street: 4x3, 27 lines, Blizzard, Glow Putt.
   M.pipestone = {
     id: 'pipestone', name: 'Pipestone Main Street', lvl: 7, type: 'lines', reels: 4, rows: 3, minBet: 1, D: 27,
@@ -196,7 +210,7 @@
     parts: { sym: 'wrench', need: 7, spins: 7, mult: 7 },
     feature: 'Up to 256 ways. Every jukebox part you find is kept. Collect all 7 to fix the jukebox: 7 encore spins with every win x7.',
   };
-  const ORDER = ['nanny', 'classic', 'simple', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox'];
+  const ORDER = ['nanny', 'toychest', 'classic', 'simple', 'pipestone', 'junk', 'easel', 'metal', 'diner', 'jukebox'];
   ORDER.forEach(id => {
     const m = M[id];
     if (m.makeup) m.strips = m.makeup.map((mk, i) => buildStrip(mk, m.seed + i * 77));
@@ -206,9 +220,9 @@
   });
   // Tuned by tools/sim.js: line pays scale (machine returns about 98%), free-spin multiplier (free spins return 125%),
   // and the extra pig-rush chance that brings the Cookie Jar about every 40 spins.
-  const SCALES = { classic: 0.629, simple: 0.563, nanny: 0.71, pipestone: 0.82, junk: 0.789, easel: 0.735, metal: 2.117, diner: 0.652, jukebox: 1.105 };
-  const FREE_MULT = { classic: 2.593, simple: 2.477, nanny: 3.633, pipestone: 2.794, junk: 2.326, easel: 2.577, metal: 2.756, diner: 2.993, jukebox: 3.804 };
-  const JAR_BOOST = { classic: 0.0111, simple: 0.0087, nanny: 0.0089, pipestone: 0.0097, junk: 0.0057, easel: 0.0093, metal: 0.0149, diner: 0.0034, jukebox: 0.0082 };
+  const SCALES = { toychest: 0.631, classic: 0.629, simple: 0.563, nanny: 0.71, pipestone: 0.82, junk: 0.789, easel: 0.735, metal: 2.117, diner: 0.652, jukebox: 1.105 };
+  const FREE_MULT = { toychest: 2.813, classic: 2.593, simple: 2.477, nanny: 3.633, pipestone: 2.794, junk: 2.326, easel: 2.577, metal: 2.756, diner: 2.993, jukebox: 3.804 };
+  const JAR_BOOST = { toychest: 0.0077, classic: 0.0111, simple: 0.0087, nanny: 0.0089, pipestone: 0.0097, junk: 0.0057, easel: 0.0093, metal: 0.0149, diner: 0.0034, jukebox: 0.0082 };
   for (const k in SCALES) { M[k].scale = SCALES[k]; M[k].freeMult = FREE_MULT[k]; M[k].jarBoost = JAR_BOOST[k]; }
 
   // ---------- evaluation ----------
@@ -335,6 +349,17 @@
       });
       grid = windowAt(m, stops, heights);
     }
+    // Nanny's Nudge: on a losing spin, Nanny may push one reel a notch up or down to a real winning position.
+    let nudged = null;
+    if (m.nudge && !opts.sophie && m.type === 'lines' && rand() < m.nudge.p && evalLines(m, grid, unit).total === 0) {
+      const opts2 = [];
+      for (let r = 0; r < m.reels; r++) for (const d of [1, -1]) {
+        const s2 = stops.slice(), n = m.strips[r].length; s2[r] = (s2[r] + d + n) % n;
+        const g2 = windowAt(m, s2, heights);
+        if (evalLines(m, g2, unit).total > 0) opts2.push({ r, d, s2, g2 });
+      }
+      if (opts2.length) { const c = opts2[Math.floor(rand() * opts2.length)]; nudged = { reel: c.r, dir: c.d, before: grid }; stops.splice(0, stops.length, ...c.s2); grid = c.g2; }
+    }
     let feature = null;
     if (m.blizzard && rand() < m.blizzard.p) {
       const target = weighted(m.blizzard.targets, rand), k = 3 + Math.floor(rand() * 4), cells = [];
@@ -363,13 +388,15 @@
     if (m.free) { const b = allReels(m, grid, m.free.sym); out.burgerCells = b.cells; out.burgers = b.cells.length; out.freeTrigger = !opts.free && b.hit; out.retrigger = opts.free && b.cells.length >= m.free.retrigger; }
     if (m.parts) { const w = scatterCells(grid, m.parts.sym); out.partCells = w; out.parts = w.length; }
     if (m.sky) { const k = allReels(m, grid, m.sky.sym); out.skyCells = k.cells; out.skyHit = k.hit; }
+    if (m.pick) { const k = allReels(m, grid, m.pick.sym); out.pickCells = k.cells; out.pickHit = k.hit; }
+    if (nudged) out.nudge = nudged;
     if (m.type === 'lines' && m.reels === 3) {
       out.near = m.lines.some(rows => { const a = grid[0][rows[0]], b = grid[1][rows[1]], c = grid[2][rows[2]]; return SEVENS.has(a) && (SEVENS.has(b) || b === 'hat') && !SEVENS.has(c); });
     }
     return out;
   }
   // Rough extra value of bonuses, in bets, used only to rank Lucky Spin draws.
-  function bonusValue(m, o) { return (o.jackpot ? JACKPOT_EV : 0) + (o.putt ? m.golf.ev : 0) + (o.skyHit ? m.sky.ev : 0) + (o.freeTrigger ? 15 : 0) + (o.parts ? 1 : 0); }
+  function bonusValue(m, o) { return (o.jackpot ? JACKPOT_EV : 0) + (o.putt ? m.golf.ev : 0) + (o.skyHit ? m.sky.ev : 0) + (o.pickHit ? m.pick.ev : 0) + (o.freeTrigger ? 15 : 0) + (o.parts ? 1 : 0); }
   // lucky = every 7th spin: draw twice, keep the better result.
   function spin(id, bet, rand, opts = {}) {
     const m = M[id];

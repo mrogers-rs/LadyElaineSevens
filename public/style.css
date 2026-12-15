@@ -654,3 +654,18 @@ a.cta{display:grid;place-items:center;text-decoration:none;color:inherit}
 @media (max-width:560px){ .jar span{display:none} .jar{padding:0 6px} }
 .credits{min-width:92px}
 @media (max-width:560px){ #app .top .home + .credits .chip{display:none} }
+/* Nanny's Toy Chest */
+.m-toychest .reel{background:linear-gradient(180deg,#a8c8f0,#f4f9ff 18%,#f4f9ff 82%,#a8c8f0)}
+.nannyfly{position:absolute;left:0;top:0;z-index:7;pointer-events:none;filter:drop-shadow(0 8px 8px #0009)}
+.nannyfly svg{display:block;width:100%;height:auto}
+.nannyfly i{position:absolute;left:-30%;top:30%;width:40%;height:40%;background:repeating-linear-gradient(0deg,#fff8 0 3px,transparent 3px 9px);border-radius:50%;filter:blur(1px)}
+.chestart{width:min(40%,140px)}
+.ctoys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.ctoy{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px;min-height:82px;border-radius:12px;background:radial-gradient(circle at 50% 30%,#3da0ff44,#14204a);box-shadow:inset 0 0 0 2px #7fd3ff88;font-size:10px;line-height:1.05;transition:transform .2s}
+.ctoy svg{width:40px;height:40px}
+.ctoy small{color:var(--mute)}
+.ctoy:hover:not(:disabled){transform:translateY(-3px) rotate(2deg)}
+.ctoy.picked{background:#f6c45333;box-shadow:inset 0 0 0 2px var(--gold);animation:flip .35s}
+.ctoy.passed{opacity:.45}
+.ctoy .price{font:400 11px Bungee,sans-serif;color:var(--gold);background:#3a1a08;border-radius:6px;padding:1px 5px}
+@media (max-height:600px){.chestart{display:none}}

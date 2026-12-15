@@ -12,7 +12,7 @@ const N = Number(args.find(a => /^\d+$/.test(a))) || 300000;
 const TARGET = 0.98, JAR_EVERY = 40, SOPHIE_EVERY = 130, bet = 77777;
 
 function fixedOf(m, o) {
-  return (o.jackpot ? L.JACKPOT_EV : 0) + (o.putt ? m.golf.ev : 0) + (o.skyHit ? m.sky.ev : 0);
+  return (o.jackpot ? L.JACKPOT_EV : 0) + (o.putt ? m.golf.ev : 0) + (o.skyHit ? m.sky.ev : 0) + (o.pickHit ? m.pick.ev : 0);
 }
 function run(id, n) {
   const m = L.M[id], rand = L.rng(4242);
@@ -20,7 +20,7 @@ function run(id, n) {
   const add = o => {
     scaled += o.total; fixed += fixedOf(m, o) * bet;
     if (o.jackpot) jp++;
-    if (o.putt || o.skyHit) bonus++;
+    if (o.putt || o.skyHit || o.pickHit) bonus++;
   };
   for (let s = 1; s <= n; s++) {
     const o = L.spin(id, bet, rand, s % SOPHIE_EVERY === 0 ? { sophie: true } : { lucky: s % 7 === 0 });

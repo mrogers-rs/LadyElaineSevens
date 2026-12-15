@@ -129,6 +129,35 @@ MINI.roshi = () => new Promise(resolve => {
   };
 });
 
+// ---------- Nanny's Toy Chest (Nanny's Toy Chest machine): pick 4 of 12 toys ----------
+const CHEST_TOYS = [['dough', 'Play dough'], ['car', 'Toy car'], ['people', 'Little peg people'], ['tools', 'Toy tool set'], ['track', 'Race-car track'], ['bear', 'Teddy bear'], ['toy', 'Wind-up toy'], ['dolls', 'Baby doll'], ['drum', 'Toy drum'], ['guitar', 'Toy guitar'], ['duck', 'Rubber duck'], ['tball', 'Bouncy ball']];
+MINI.toychest = bet => new Promise(resolve => {
+  // Twelve toys share 41.25 bets; four picks average 13.75 bets. The 5 free spins come afterwards.
+  const toys = shuffle(CHEST_TOYS.slice()), vals = split(Math.round(bet * 41.25), 12);
+  let picks = 0, total = 0;
+  G.openModal(`<h2>Nanny's Toy Chest</h2>
+    <svg class="jarart chestart" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-chest"/></svg>
+    ${G.host("I kept every toy you ever played with, darling. Pick four out of the chest. Each one has a prize tied to it.")}
+    <div class="ctoys" id="ctoys">${toys.map(([k, n], i) => `<button class="ctoy" type="button" data-i="${i}" aria-label="${G.esc(n)}">${G.use(k)}<small>${G.esc(n)}</small><span class="price">?</span></button>`).join('')}</div>
+    <div class="tally">Toy prizes: <b id="ctTot">0</b> · picks left <b id="ctLeft">4</b></div><div id="ctEnd"></div>`, "Nanny's Toy Chest bonus", true);
+  $('ctoys').onclick = async e => {
+    const b = e.target.closest('.ctoy'); if (!b || b.disabled || picks >= 4) return;
+    const v = vals[+b.dataset.i]; picks++; total += v;
+    b.disabled = true; b.classList.add('picked'); b.querySelector('.price').textContent = G.short(v);
+    Snd.sfx.pop(); setTimeout(Snd.sfx.coin, 150); G.buzz(12);
+    const r = b.getBoundingClientRect(); G.coins(v >= bet * 6 ? 22 : 10, r.left + r.width / 2, r.top + r.height / 2);
+    G.countTo($('ctTot'), total - v, total, 450); $('ctLeft').textContent = 4 - picks;
+    G.mq(v >= bet * 6 ? 'Oh, that was your favorite! Worth a fortune.' : G.pick(["I remember when you chewed on that one.", 'Good pick. Put it back when you are done.', 'That one still works. Mostly.', 'Careful, there are tiny pieces.']));
+    if (picks < 4) return;
+    await G.sleep(1000);
+    [...$('ctoys').children].forEach((c, j) => { if (!c.disabled) { c.disabled = true; c.classList.add('passed'); c.querySelector('.price').textContent = G.short(vals[j]); } });
+    G.mq("Now put the rest away. And here's 5 free spins for helping.");
+    $('ctEnd').innerHTML = `<div class="big-amt">${fmt(total)}</div><p class="fsbadge">+5 free spins</p><button class="cta gold" id="ctDone" type="button">Close the toy chest</button>`;
+    G.event('mini', 1);
+    $('ctDone').onclick = () => { G.closeModal(); resolve(total); };
+  };
+});
+
 // ---------- Yard Sale (Minor jackpot) ----------
 const YARD = [['lamp', 'A lamp with no shade'], ['teacup', 'Depression-glass teacup'], ['radio', 'Tube radio, probably works'], ['record', 'A box of records'], ['palette', 'Paint-by-number set'], ['candy', 'Unopened candy tin'], ['mic', 'Karaoke microphone'], ['guitar', 'A guitar with five strings'], ['note', 'Sheet music, 1962']];
 MINI.yard = (value, bet) => new Promise(resolve => {

@@ -2,8 +2,8 @@
 (() => {
 'use strict';
 const G = window.G, L = window.Logic, Snd = window.Snd, $ = G.$, fmt = G.fmt, esc = G.esc;
-const SIGN = { classic: ['r7', 'pig', 'r7'], simple: ['bar3', 'r7', 'bar1'], nanny: ['pk7', 'super7', 'e7'], pipestone: ['tower', 'golf', 'snowman'], junk: ['lamp', 'radio', 'teacup'], easel: ['barn', 'palette', 'brush'], metal: ['guitar', 'amp', 'bolt'], diner: ['burger', 'fries', 'shake'], jukebox: ['record', 'wrench', 'note'] };
-const BLURB = { classic: '3 reels · 7 lines · chrome and cherries', simple: '3x3 · 5 lines · old-school bars and 7s', nanny: '4 reels · 27 lines · nothing but 7s', pipestone: '4 reels · 27 lines · Blizzards and Glow Putt', junk: '4x4 · 77 lines · price tags up to x77', easel: '4 reels · 27 lines · painted wilds', metal: '4x4 clusters · encore cascades', diner: '4x4 · 77 lines · Bottomless Appetite', jukebox: '4 reels · up to 256 ways · fix it for encores' };
+const SIGN = { classic: ['r7', 'pig', 'r7'], toychest: ['car', 'chest', 'dough'], simple: ['bar3', 'r7', 'bar1'], nanny: ['pk7', 'super7', 'e7'], pipestone: ['tower', 'golf', 'snowman'], junk: ['lamp', 'radio', 'teacup'], easel: ['barn', 'palette', 'brush'], metal: ['guitar', 'amp', 'bolt'], diner: ['burger', 'fries', 'shake'], jukebox: ['record', 'wrench', 'note'] };
+const BLURB = { classic: '3 reels · 7 lines · chrome and cherries', toychest: '5 reels · 25 lines · pick toys, Nanny nudges', simple: '3x3 · 5 lines · old-school bars and 7s', nanny: '4 reels · 27 lines · nothing but 7s', pipestone: '4 reels · 27 lines · Blizzards and Glow Putt', junk: '4x4 · 77 lines · price tags up to x77', easel: '4 reels · 27 lines · painted wilds', metal: '4x4 clusters · encore cascades', diner: '4x4 · 77 lines · Bottomless Appetite', jukebox: '4 reels · up to 256 ways · fix it for encores' };
 
 // ---------- lobby ----------
 function cabArt(id, locked) {
@@ -60,7 +60,7 @@ function welcome() {
   G.openModal(`<h2>Lady Elaine's 7s</h2>
     ${G.host("Well, hello, darling! I'm Lady Elaine. I own this joint. I bought it with yard-sale money.")}
     <p>Everything here runs on sevens. Line up 7s, find pig cookie jars for a jackpot, and every 7th spin is a Lucky Spin.</p>
-    <p class="muted">Nine machines, from my Simple 7s to my jukebox. I fill the cookie jar with chips every morning. Run out and you can beg, but I'll put you to work. Play chips only: no real money, ever.</p>
+    <p class="muted">Ten machines, from my Toy Chest to my jukebox. I fill the cookie jar with chips every morning. Run out and you can beg, but I'll put you to work. Play chips only: no real money, ever.</p>
     <button class="cta gold" id="go" type="button">Let's play</button>`, 'Welcome', true);
   $('go').onclick = () => { Snd.audio(); Snd.music.play('lounge'); G.S.welcomed = true; G.save(); G.askName(G.showAllowance); };
 }
